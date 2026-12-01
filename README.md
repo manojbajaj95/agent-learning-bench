@@ -138,6 +138,7 @@ All tasks are runnable except Sokoban, which is a design only.
 | [Codebase Q&A](tasks/codebase-qa/) | Non-verifiable | fixed, unordered | Flask hierarchy and call patterns |
 | [Database analytics](tasks/database-analytics/) | Non-verifiable | fixed, unordered | Formula 1 schema and query patterns |
 | [Web exploration](tasks/web-exploration/) | Non-verifiable | fixed, unordered | WebArena-Verified Shopping structure and navigation across 187 tasks with `agent-browser` |
+| [τ²-Bench Telecom](tasks/tau2-telecom/) | Non-verifiable | fixed, ordered | Telecom technical-support diagnostic and recovery procedures across 30 interactive calls with held-out fault combinations |
 | [Sokoban](tasks/sokoban/) | Verifiable | fixed, ordered | One fixed board across episodes (design only) |
 
 ## Contributing
