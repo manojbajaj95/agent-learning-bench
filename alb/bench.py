@@ -357,10 +357,7 @@ def resolve_job_dir(jobs_dir: Path, name: str | None) -> Path:
 def prepare_task(task: str, n: int | None = None, *, force: bool = False, dry_run: bool = False) -> None:
     path = task_dir(task)
     maybe_download(path, force=force, dry_run=dry_run)
-    if force or not task_is_ready(path):
-        generate_steps(path, None, dry_run=dry_run)
-    else:
-        print(f"skip generate; {path.name} already has steps")
+    generate_steps(path, None, dry_run=dry_run)
     if needs_slice(path, n):
         resolve_task_path(path, n, dry_run=dry_run)
 
@@ -424,7 +421,7 @@ def job_summary(job_dir: Path) -> dict[str, Any]:
                     "log": str(trial_dir / "trial.log"),
                 }
             )
-    rewards = [row["mean_reward"] for row in rows if row.get("mean_reward") is not None]
+    rewards = [row["trial_reward"] for row in rows if row.get("trial_reward") is not None]
     costs = [row["cost_usd"] for row in rows if row.get("cost_usd") is not None]
     steps_done = sum(
         1 for row in rows for step in row.get("steps") or [] if step.get("points") is not None
