@@ -4,6 +4,7 @@
 \textbf{No full model results yet.} This draft validates the tasks and the baseline contract; \cref{tab:main} is still empty, and the only model numbers are one pilot, run before the file reset existed.
 \textbf{Reset scope.} The reset removes files the agent user owns under four writable roots. A task that gives the agent another writable path, or a root-owned service that remembers agent input, must be covered by its own design; the probe checks only the four roots, and the audit covered the ten tasks here.
 \textbf{Judges.} Two tasks use an LLM judge, whose variance and model choice affect reward.
+\textbf{Oracle coverage.} Codebase Q\&A, Corpus, $\tau^2$ Telecom and Web Exploration have no no-model oracle, so their solvability rests on the source datasets and on the probe, which checks wiring but not grading.
 \textbf{Order effects.} Ordered tasks fix one curriculum; a gain may partly reflect that order. Repeated trials over several orders would separate the two for unordered tasks.
 \textbf{Mechanisms.} We evaluate only in-context learning. The benchmark admits notes, retrieval, harness edits and weight updates, but we do not test them here.
 \textbf{Sokoban} is a design only and is not counted.
@@ -11,6 +12,6 @@
 \section{Conclusion}
 Agent Learning Bench scores whether earlier jobs improve later ones.
 It pairs ten multi-job tasks with an enforced stateless baseline and per-job curves for quality and cost.
-Running each task one at a time found twelve classes of defect, half of them leaks across steps that a mean score would never show; the fixed tasks pass an oracle run and a no-model probe.
+Running each task one at a time found sixteen classes of defect, six of them leaks across steps that a mean score would not show; after the fixes, every task with an oracle passes it and every task passes the no-model probe.
 The pilot shows the reason for the curves: a system can learn the world and still become too expensive to use.
 Code and tasks are at \url{https://github.com/manojbajaj95/agent-learning-bench}.

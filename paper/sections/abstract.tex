@@ -1,8 +1,8 @@
 \begin{abstract}
-Agent benchmarks usually score each job on its own, so they cannot say whether experience on earlier jobs makes later jobs more accurate or cheaper.
-We present Agent Learning Bench, a benchmark of ten runnable multi-step environments, each a sequence of 12 to 187 related jobs in one shared world: card and poker games, a hidden type chart, an unpublished style guide, a generated programming language, a wiki, a codebase, a SQL database, a web shop, and telecom support calls.
-The benchmark does not prescribe a learning mechanism; it compares any system against a baseline that starts every job with no chat, no agent-written files and no traces, on the same model and job order, and it reports per-job curves for outcome, cost, sample efficiency, holdout transfer and repair.
-We make the baseline contract checkable: a file reset between steps and a no-model probe that fails if anything written in an earlier step survives.
-Running every task one at a time with an oracle and the probe found 12 classes of defect, including verifiers that the agent could point at a different gold answer and environments that kept notes or public logs for the next baseline step; all are fixed in the released version.
-In a pilot on the 174-job SQL task, keeping the chat cut SQL queries per job from 4.8 to 1.1 and raised correct answers from 65 to 74, but more than doubled API cost, a trade-off that a final score would hide.
+Agent benchmarks score each job on its own, so they cannot tell whether experience on earlier jobs makes later jobs more accurate or cheaper.
+Agent Learning Bench is a benchmark of ten multi-step environments, each a sequence of 12 to 187 related jobs in one shared world, from card games and a hidden type chart to a SQL database, a web shop and telecom support calls.
+It prescribes no learning mechanism: a system is compared with a baseline that starts every job with no chat, no files it wrote and no traces, on the same model and job order, using per-job curves of outcome, cost, sample efficiency, transfer and repair.
+We make that baseline checkable with a file reset between jobs and a no-model probe that fails if anything from an earlier job survives.
+Validating each task one at a time with an oracle and the probe found 16 classes of defect, including verifiers the agent could point at another job's gold answer and environments that handed notes or logs to the next baseline job.
+In a pilot on the 174-job SQL task, keeping the chat cut queries per job from 4.8 to 1.1 and added 9 correct answers, but more than doubled API cost.
 \end{abstract}

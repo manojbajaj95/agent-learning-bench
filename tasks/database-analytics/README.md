@@ -14,6 +14,7 @@ Non-verifiable. The verifier compares `/app/answer.json` with the gold result af
 
 - Dataset in `environment/data/`: `formula_1.sqlite`, `questions.json`, and `gold.json`
 - Gold SQL and answer formats are patched in this repo
+- `db query` returns at most 100 rows, so every gold result fits in 100 rows
 - Network: `public`
 - Agent timeout: 180 seconds per question
 - Verifier timeout: 60 seconds

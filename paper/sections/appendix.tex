@@ -24,5 +24,29 @@ alb run <task> --system baseline -m <provider/model>
 alb run <task> --system icl      -m <provider/model>
 alb report <job>                          # curves for one job
 \end{verbatim}
-\texttt{--judge-model} and \texttt{--user-model} set the judge and the $\tau^2$ customer model; both default to \texttt{--model}.
-The default model is \texttt{openrouter/openai/gpt-5.6-luna}.
+\texttt{-{}-judge-model} and \texttt{-{}-user-model} set the judge and the $\tau^2$ customer model; both default to \texttt{-{}-model}.
+The default model is \texttt{openrouter/openai/gpt-5.6-luna}. The runs in this draft used Harbor 0.27.0 and Docker 29.9.2. \Cref{tab:oracle} is generated from the job directories by \texttt{paper/scripts/make\_tables.py}.
+
+\section{Example step}
+\label{app:example}
+Each step is a directory with an instruction, an optional setup script and its own verifier script.
+The \task{Database Analytics} instruction is the same for every job; the question itself is in \texttt{/app/question.md}, written by the step's setup script.
+\begin{verbatim}
+# Formula 1 database
+The environment has one SQLite database of Formula 1 data.
+You cannot open the database file with Python, sqlite3, or any
+other program. Those paths are blocked. Query it only with:
+    db query "<sql>"
+Read /app/question.md. It has the question and a Required output
+block. The only scored file is /app/answer.json. Write exactly one
+JSON object: {"answer": <value>}
+...
+Stop after writing /app/answer.json.
+\end{verbatim}
+The verifier of job 1 names its own job, so an edit to the agent-visible job index cannot change which gold answer is used:
+\begin{verbatim}
+python3 /opt/f1/f1.py claim-step 1   # store job 1 root-only; drop the
+                                     # answer if /app/.step.txt differs
+rewardkit /tests                     # exact match against gold
+python3 /opt/f1/f1.py costs          # SQL queries -> reward.json
+\end{verbatim}

@@ -9,52 +9,43 @@ For each task we ran the oracle, which solves each job from the hidden state and
 \begin{table}[t]
 \centering
 \small
-\caption{\textbf{Oracle and probe runs, one task at a time, after the fixes.} The oracle is not a learning curve; it checks that each job is solvable and scored as intended. Probe: three steps with no model; pass means no file written in an earlier step survived and no step raised an exception.}
+\caption{\textbf{Oracle and probe runs on the released tasks, one task and one trial at a time.} Steps: oracle steps scored out of the task's steps. Reward: the trial reward, a mean in $[0,1]$ except Poker's final earnings in chips. The oracle is not a learning curve; it checks that each job is solvable and scored as intended. Probe: three steps with no model; pass means no file from an earlier step survived and no step raised an exception. Generated from the job directories by \texttt{paper/scripts/make\_tables.py}.}
 \label{tab:oracle}
-\begin{tabular}{llc}
-\toprule
-Task & Oracle & Probe \\
-\midrule
-Tally & 12/12 turns run, mean reward 0.50 & pass \\
-Poker & 100/100 hands run, final earnings $+966$ & pass \\
-Affinity Arena & 20/20 battles run, mean reward 0.75 & pass \\
-Report Check & 26/26 reports accepted first, mean 1.00 & pass \\
-Programming Language & 20/20 problems, mean 1.00 & pass \\
-Database Analytics & 20/20 on the first 20 questions & pass \\
-$\tau^2$ Telecom & container and oracle lifecycle checks pass & pass \\
-Codebase Q\&A & not scored (LLM judge) & pass \\
-Corpus & not scored (LLM judge) & pass \\
-Web Exploration & not run (needs the WebArena service) & not run \\
-\bottomrule
-\end{tabular}
+\input{generated/oracle_table}
 \end{table}
 
-The Tally oracle bets the color with more cards remaining, which scored 0.50 on this deck, so the task leaves room above card counting. The Affinity Arena oracle wins every battle with zero regret but does not write the belief chart that part of the reward scores, which caps it near 0.75.
+Oracle rewards below 1 are expected. The Tally oracle bets the color with more cards remaining, so its score depends on the trial's shuffle and leaves room above card counting. The Affinity Arena oracle wins every battle with zero regret but does not write the belief chart that part of the reward scores. Codebase Q\&A and Corpus have no oracle: their LLM judge needs a paid model, which this draft could not call, and $\tau^2$ Telecom's oracle needs the simulated customer for the same reason. \task{Web Exploration} has no oracle, since its answers must be found on the live site; its probe ran against the reset Shopping server.
 
 \begin{table}[t]
 \centering
 \small
-\caption{\textbf{Defects found by the per-task audit.} All are fixed in the released version. Leak: state an earlier step could pass to a later baseline step.}
+\caption{\textbf{Defects found by the per-task audit.} All are fixed in the released version. Leak: state an earlier step could pass to a later baseline step. CQA: Codebase Q\&A; DB: Database Analytics; Aff.: Affinity Arena; PL: Programming Language; RC: Report Check.}
 \label{tab:defects}
 \begin{tabularx}{\textwidth}{lYl}
 \toprule
 Class & What went wrong & Tasks \\
 \midrule
 \multicolumn{3}{l}{\emph{Verifier and oracle}} \\
-Retargetable verifier & The job index came from an agent-writable file, so the agent could choose which gold answer it was graded against & Codebase Q\&A, Corpus, Database \\
-Judge without answer & The LLM judge was called when no answer existed, so a provider error replaced a reward of 0 & Codebase Q\&A, Corpus \\
-Stale oracle & 16 of 174 oracle queries no longer matched the corrected gold answers & Database \\
-Missing oracle & No oracle solution, so solvability was unchecked & Tally \\
-Setup as agent user & Step setup deleted a root-owned file, so every step aborted & Poker \\
-Readable hidden state & The agent ran as root and could read the hidden deck & Tally \\
+Retargetable verifier & Job index read from an agent-writable file, so the agent could pick its gold answer & CQA, Corpus, DB \\
+Judge without answer & Judge called with no answer, so a provider error replaced reward 0 & CQA, Corpus \\
+Stale oracle & 16 of 174 oracle queries missed the corrected gold & DB \\
+Unreachable gold & A gold answer had 212 rows; the query tool returns at most 100 & DB \\
+Missing oracle & No oracle, so solvability was unchecked & Tally \\
+Setup as agent user & Setup deleted a root-owned file, so every step aborted & Poker \\
+Readable hidden state & The agent ran as root and could read the deck & Tally \\
+Unreachable reset & On Linux Docker the container could not resolve the reset host & Web \\
 \midrule
 \multicolumn{3}{l}{\emph{Cross-step leaks}} \\
-Agent files survive & Harbor keeps the filesystem across steps, so a fresh chat could read its own earlier notes & all \\
-Pre-created notes file & The image created \texttt{/app/notes.md} and listed it as an artifact & Affinity, Prog.\ Lang., Report, Web \\
-Session directory & Every image created an empty \texttt{/app/sessions} for a non-official system & all \\
-Earlier public logs & Logs of every earlier battle or problem stayed readable & Affinity, Prog.\ Lang. \\
-Agent-visible ledger & A per-job ledger of past rewards and violations was readable in \texttt{/app} & Report Check \\
-Memory in the instruction & The step instruction told the agent to keep its chart across battles & Affinity \\
+Agent files survive & Harbor keeps files across steps; a fresh chat could read its notes & all \\
+Pre-created notes file & The image created \texttt{/app/notes.md} as an artifact & Aff., PL, RC, Web \\
+Session directory & Every image created an empty \texttt{/app/sessions} & all \\
+Earlier public logs & Logs of earlier battles or problems stayed readable & Aff., PL \\
+Agent-visible ledger & Past rewards and violations were readable in \texttt{/app} & RC \\
+Memory in instruction & The instruction said to keep the chart across battles & Aff. \\
+\midrule
+\multicolumn{3}{l}{\emph{Runner}} \\
+Partial step set & \texttt{alb prepare} kept a 10-of-64 smoke slice & Corpus \\
+Wrong aggregate & The summary averaged per-hand rewards; the task scores the last hand & Poker \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -65,6 +56,6 @@ After the fix, each step's verifier script passes its own job number, stores it 
 On \task{Database Analytics} an honest oracle answer scores 1.0 and the same answer with the job index edited scores 0.0.
 
 \paragraph{Leaks.}
-Six of the twelve classes would let a baseline agent carry information across steps.
+Six of the sixteen classes would let a baseline agent carry information across steps.
 Each is invisible in a mean reward and in a single-step test; the probe and the per-step artifact review found them.
 We recommend that new tasks pass the probe and an oracle run before any model run.

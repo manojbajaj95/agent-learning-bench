@@ -9,10 +9,10 @@ Per block of ten jobs, icl's API cost rises from about \$0.11 to about \$0.90 wh
 The schema knowledge is learned; the delivery mechanism does not scale to the horizon.
 A final reward alone would report a modest gain and miss both the query reduction and the cost growth.
 
-\begin{table}[t]
+\begin{table}[!ht]
 \centering
 \small
-\caption{\textbf{Pilot on Database Analytics} \citep{bajaj2026blog}. One trial per cell. This pilot ran before the file reset of \cref{sec:isolation} existed, so its baseline started each job with a fresh chat but could read files from earlier jobs.}
+\caption{\textbf{Pilot on Database Analytics} \citep{bajaj2026blog}. One trial per cell. This pilot ran before the file reset of \cref{sec:isolation} existed, so its baseline started each job with a fresh chat but could read files from earlier jobs. It also predates the unreachable-gold fix in \cref{tab:defects}.}
 \label{tab:pilot}
 \begin{tabular}{llrrrr}
 \toprule
@@ -30,10 +30,10 @@ Jobs & System & Correct & SQL queries / job & API cost (\$) & Wall time (min) \\
 \subsection{Main results}
 \todo{Run baseline and icl on every task with the same model and order, at least three trials each, and fill \cref{tab:main} and the per-task curves. The OpenRouter account had no credits when this draft was written, so no model runs were made with the fixed tasks.}
 
-\begin{table}[t]
+\begin{table}[!ht]
 \centering
 \small
-\caption{\textbf{Baseline and in-context learning on every task.} Mean reward over jobs, gain $G$, holdout gain, and the task's cost metric per job. \todo{fill}}
+\caption{\textbf{Baseline and in-context learning on every task.} Trial reward $\bar r$ (\cref{sec:protocol}), gain $G$, holdout gain, and the task's cost metric per job. \todo{fill}}
 \label{tab:main}
 \begin{tabular}{lrrrrr}
 \toprule

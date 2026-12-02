@@ -2,7 +2,7 @@
 \label{sec:protocol}
 
 For a system $S$ and the baseline $B$ on the same task, model and order we report per-job curves, not one score.
-Let $\bar r^S = \frac1T\sum_j r_j^S$ and let $H$ be the holdout tail.
+Let $\bar r^S$ be the trial reward: $\frac1T\sum_j r_j^S$ for every task except \task{Poker}, which scores the earnings after the last hand. Let $H$ be the holdout tail.
 \begin{description}
 \item[Outcome] $r_j^S$ against $j$, and the gain $G = \bar r^S - \bar r^B$, the stateful-minus-stateless comparison of Continual Learning Bench \citep{asawa2026clbench}.
 \item[Learning efficiency] cost per successful job, $\sum_{j} c_j^S / |\{j : r_j^S \ge \rho\}|$, in blocks of jobs; it cannot fall by failing early.
@@ -12,6 +12,7 @@ Let $\bar r^S = \frac1T\sum_j r_j^S$ and let $H$ be the holdout tail.
 \item[Repair] for \texttt{drift} tasks, the drop after the change, the jobs to recover and the recovered level.
 \end{description}
 Each task names its primary reward before the run.
+A trial is the replicate: we run at least three trials per system and task and report means with 95\% confidence intervals over trials, never over jobs within a trial. A gain whose interval contains zero is reported as inconclusive.
 Harbor records tokens, dollars and wall time for every step; each verifier adds the task's cost metric.
 Steps that end in a provider error are reported as errors, not as reward 0.
 A run is \texttt{alb run <task> --system <name> --model <id>}; \cref{app:repro} lists the commands.

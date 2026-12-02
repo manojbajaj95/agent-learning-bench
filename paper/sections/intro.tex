@@ -14,8 +14,33 @@ First, tasks whose jobs share reusable structure, with enough jobs for a curve.
 Second, a reference system that provably learns nothing between jobs, so that a gain can be attributed to experience.
 Third, per-job measurements of both quality and cost, because a learning system can raise one while the other gets worse.
 
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  job/.style={draw,rounded corners=2pt,minimum width=1.55cm,minimum height=0.65cm,font=\small},
+  lab/.style={font=\small,anchor=east},
+  arr/.style={-{Stealth[length=4pt]},thick},
+  reset/.style={font=\scriptsize,text=red!70!black}]
+\foreach \i/\n in {1/1,2/2,3/3,4/T}{
+  \node[job] (b\i) at (2.3*\i,0) {job $x_{\n}$};
+  \node[job,fill=blue!6] (s\i) at (2.3*\i,-1.5) {job $x_{\n}$};
+  \node[font=\scriptsize,below=1pt of s\i] {$r^S_{\n},\,c^S_{\n}$};
+  \node[font=\scriptsize,above=1pt of b\i] {$r^B_{\n},\,c^B_{\n}$};
+}
+\node[lab] at (1.3,0) {baseline $B$};
+\node[lab] at (1.3,-1.5) {system $S$};
+\foreach \i/\j in {1/2,2/3,3/4}{
+  \node[reset] at ($(b\i)!0.5!(b\j)$) {reset};
+  \draw[arr,blue!60!black] (s\i) -- node[above,font=\scriptsize]{state} (s\j);
+}
+\node[font=\scriptsize,align=left,anchor=west] at (10.4,-0.75) {same world $W$,\\model and order;\\report curves of\\$r_j$ and $c_j$};
+\end{tikzpicture}
+\caption{\textbf{Protocol.} A trial runs the jobs of one task in order in one container. The baseline starts each job with a fresh chat, and every file it wrote is deleted (reset); a learning system $S$ may carry any state it controls. Both are scored per job on reward $r_j$ and cost $c_j$.}
+\label{fig:protocol}
+\end{figure}
+
 Agent Learning Bench provides these.
-Each task is one Harbor \citep{harbor} trial: one container, one world, and an ordered list of steps, each step one job.
+Each task is one Harbor \citep{harbor} trial (\cref{fig:protocol}): one container, one world, and an ordered list of steps, each step one job.
 A system is scored against \emph{baseline}, which starts every step with a fresh chat and no files or traces from earlier steps, on the same model and step order.
 The benchmark does not choose a learning mechanism: a system may keep its context, write notes, retrieve past trajectories, edit its harness or change weights.
 
@@ -23,6 +48,6 @@ Our contributions are:
 \begin{itemize}
 \item Ten runnable tasks across verifiable domains, where the agent gets feedback during a job, and non-verifiable domains, where it does not (\cref{sec:benchmark}).
 \item A baseline contract that is enforced rather than assumed: a reset that deletes every file the agent wrote before the next step, and a no-model probe that fails a trial when an earlier step's files survive (\cref{sec:isolation}).
-\item A per-task audit, run one task at a time with an oracle and the probe, that found 12 classes of defect, among them verifiers that the agent could retarget and environments that leaked state to the next baseline step (\cref{sec:validation}).
+\item A per-task audit, run one task at a time with an oracle and the probe, that found 16 classes of defect, among them verifiers that the agent could retarget and environments that leaked state to the next baseline step (\cref{sec:validation}).
 \item A metric suite of per-job curves and a pilot showing why it matters: on the 174-job SQL task, keeping the chat cut queries per job by 77\% but more than doubled API cost (\cref{sec:results}).
 \end{itemize}
