@@ -552,7 +552,7 @@
   {
     "question_id": 956,
     "question": "Which drivers born after 1975 have been ranked 2? Please give their forenames and surnames.",
-    "format": "a JSON list of strings; each value is FirstName LastName"
+    "format": "a JSON list of unique strings, A to Z; each value is FirstName LastName"
   },
   {
     "question_id": 957,
