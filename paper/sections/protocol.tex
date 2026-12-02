@@ -1,0 +1,17 @@
+\section{Evaluation Protocol}
+\label{sec:protocol}
+
+For a system $S$ and the baseline $B$ on the same task, model and order we report per-job curves, not one score.
+Let $\bar r^S = \frac1T\sum_j r_j^S$ and let $H$ be the holdout tail.
+\begin{description}
+\item[Outcome] $r_j^S$ against $j$, and the gain $G = \bar r^S - \bar r^B$, the stateful-minus-stateless comparison of Continual Learning Bench \citep{asawa2026clbench}.
+\item[Learning efficiency] cost per successful job, $\sum_{j} c_j^S / |\{j : r_j^S \ge \rho\}|$, in blocks of jobs; it cannot fall by failing early.
+\item[Sample efficiency] the first job $j^\star$ at which the mean reward over a window of $w$ jobs reaches a target $\tau$ set before the run.
+\item[Holdout transfer] $\frac1{|H|}\sum_{j\in H} (r_j^S - r_j^B)$, with the same contrast for cost.
+\item[Retention] reward on retested earlier skills, where the task has them.
+\item[Repair] for \texttt{drift} tasks, the drop after the change, the jobs to recover and the recovered level.
+\end{description}
+Each task names its primary reward before the run.
+Harbor records tokens, dollars and wall time for every step; each verifier adds the task's cost metric.
+Steps that end in a provider error are reported as errors, not as reward 0.
+A run is \texttt{alb run <task> --system <name> --model <id>}; \cref{app:repro} lists the commands.

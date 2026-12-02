@@ -1,0 +1,54 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Pilot: in-context learning on Database Analytics}
+\Cref{tab:pilot} reports an earlier pilot \citep{bajaj2026blog} that compared baseline and icl on \task{Database Analytics} with one model, \todo{model id}, and the same question order.
+On the first ten jobs icl wins on every axis.
+Over all 174 jobs it still uses 77\% fewer SQL queries per job and answers 9 more questions correctly, but its cost is $2.2\times$ and its wall time $1.9\times$ the baseline's, because the resumed chat grows with every job.
+Per block of ten jobs, icl's API cost rises from about \$0.11 to about \$0.90 while its queries stay near one per job.
+The schema knowledge is learned; the delivery mechanism does not scale to the horizon.
+A final reward alone would report a modest gain and miss both the query reduction and the cost growth.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Pilot on Database Analytics} \citep{bajaj2026blog}. One trial per cell. This pilot ran before the file reset of \cref{sec:isolation} existed, so its baseline started each job with a fresh chat but could read files from earlier jobs.}
+\label{tab:pilot}
+\begin{tabular}{llrrrr}
+\toprule
+Jobs & System & Correct & SQL queries / job & API cost (\$) & Wall time (min) \\
+\midrule
+10 & baseline & 5 & 2.9 & 0.21 & -- \\
+10 & icl & \textbf{7} & \textbf{1.4} & \textbf{0.13} & -- \\
+\midrule
+174 & baseline & 65 & 4.8 & \textbf{4.55} & \textbf{68} \\
+174 & icl & \textbf{74} & \textbf{1.1} & 9.92 & 132 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main results}
+\todo{Run baseline and icl on every task with the same model and order, at least three trials each, and fill \cref{tab:main} and the per-task curves. The OpenRouter account had no credits when this draft was written, so no model runs were made with the fixed tasks.}
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Baseline and in-context learning on every task.} Mean reward over jobs, gain $G$, holdout gain, and the task's cost metric per job. \todo{fill}}
+\label{tab:main}
+\begin{tabular}{lrrrrr}
+\toprule
+Task & Baseline $\bar r$ & icl $\bar r$ & $G$ & Holdout $G$ & Cost (base / icl) \\
+\midrule
+Tally & -- & -- & -- & -- & -- \\
+Poker & -- & -- & -- & -- & -- \\
+Affinity Arena & -- & -- & -- & -- & -- \\
+Report Check & -- & -- & -- & -- & -- \\
+Programming Language & -- & -- & -- & -- & -- \\
+Corpus & -- & -- & -- & -- & -- \\
+Codebase Q\&A & -- & -- & -- & -- & -- \\
+Database Analytics & -- & -- & -- & -- & -- \\
+Web Exploration & -- & -- & -- & -- & -- \\
+$\tau^2$ Telecom & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

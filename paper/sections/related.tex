@@ -1,0 +1,17 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Static agent benchmarks.}
+SWE-bench \citep{jimenez2023swebench}, WebArena \citep{zhou2023webarena}, AgentBench \citep{liu2023agentbench}, $\tau$-bench \citep{yao2024taubench}, $\tau^2$-Bench \citep{barres2025tau2} and Terminal-Bench \citep{merrill2026terminalbench} measure whether an agent can finish a task now.
+We reuse two of their environments, the WebArena Shopping site and the $\tau^2$-Bench Telecom domain, but order their jobs and score the sequence.
+Terminal-Bench and Bercovich's task guideline \citep{bercovich2026goodtask} treat task quality control as part of the method, including adversarial attempts to exploit verifiers; our audit (\cref{sec:validation}) applies the same idea to state that crosses steps.
+
+\paragraph{Memory benchmarks.}
+LongMemEval \citep{wu2024longmemeval} and MemoryAgentBench \citep{hu2025memoryagentbench} test whether a chat assistant can recall facts from a long history.
+They test memory of content; our tasks test whether experience changes behavior on new jobs, and they also score the cost of that behavior.
+
+\paragraph{Continual and lifelong agent benchmarks.}
+LifelongAgentBench \citep{zheng2025lifelongagentbench}, Evo-Memory \citep{wei2025evomemory}, SkillLearnBench \citep{zhong2026skilllearnbench} and the Continual Learning Exam \citep{zhao2026clexam} evaluate agents over task streams.
+Continual Learning Bench \citep{asawa2026clbench} is closest to ours: it uses expert-validated shared environments, admits a task only if it has headroom and shared latent structure, and defines gain as the reward of a stateful system minus that of its stateless version.
+We adopt the gain comparison and the admission view.
+We differ in three ways: our horizons reach 100 to 187 jobs; we report cost, sample-efficiency, transfer and repair curves alongside reward rather than one aggregate; and we test the stateless reference itself, because a container that persists across steps can carry memory that a fresh chat does not remove.

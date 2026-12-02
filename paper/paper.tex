@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\task}[1]{\textsc{#1}}
+
+\title{\textbf{Agent Learning Bench: Scoring Whether\\Earlier Jobs Improve Later Ones}}
+% TODO(Manoj): add co-authors and affiliations before submission.
+\author{Manoj Bajaj}
+\date{}
+\hypersetup{pdftitle={Agent Learning Bench: Scoring Whether Earlier Jobs Improve Later Ones},pdfauthor={Manoj Bajaj}}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/intro}
+\input{sections/related}
+\input{sections/benchmark}
+\input{sections/protocol}
+\input{sections/validation}
+\input{sections/results}
+\input{sections/discussion}
+
+\section*{AI use}
+\todo{Manoj to confirm this statement before submission.}
+Manoj Bajaj conceived the benchmark, set its design principles \citep{bajaj2026blog}, and directed the work described here.
+The repository's tasks were written by its contributors.
+Devin (Cognition AI), an AI agent, ran each task with the oracle and the no-model probe, found the defects in \cref{tab:defects}, wrote the fixes under Manoj's direction, studied the structure of the benchmark papers cited here, and drafted this paper.
+The pilot numbers in \cref{tab:pilot} come from Manoj's earlier runs \citep{bajaj2026blog}; Devin did not rerun them.
+Stages: idea human; literature mixed; experiments mixed; analysis mixed; writing AI draft with human review pending.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+\end{document}

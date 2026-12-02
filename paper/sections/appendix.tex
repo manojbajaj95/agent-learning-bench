@@ -1,0 +1,28 @@
+\section{Task details}
+\label{app:tasks}
+\begin{description}
+\item[Tally.] The agent bets a color on each card of one shuffled deck. Reward 1 per correct bet; Harbor averages twelve turns. The deck is root-only and reshuffled per trial.
+\item[Poker.] Heads-up no-limit hold'em against one opponent that over-calls and donk-bets. The score is earnings after the last of 100 hands.
+\item[Affinity Arena.] Twenty 3-on-3 battles on one hidden affinity chart. Reward $\mathrm{clamp}(0.5 + 0.5(h_a/300 - h_o/420), 0, 1)$ for remaining hit points $h_a$, $h_o$; the verifier also reports regret, ticks, actions and the accuracy of the agent's chart.
+\item[Report Check.] Twenty-six reports for one company under a hidden style guide. Reward 1.0, 0.85, 0.7, 0.55, 0.4, 0.4 for acceptance on submissions one to six, 0 if never accepted.
+\item[Programming Language.] Twenty problems in one generated language. Reward is the hidden-test fraction of the first submission; problems 17--20 are the holdout. Each problem allows 64 local calls and six submissions.
+\item[Corpus.] Sixty-four questions on a frozen Confluence wiki of about 5{,}189 pages; questions 59--64 are the holdout. An LLM judge scores each answer.
+\item[Codebase Q\&A.] Forty-eight questions about Flask at commit \texttt{85c5d93}, judged by an LLM; cost is distinct files opened.
+\item[Database Analytics.] 174 questions on the BIRD Formula 1 SQLite database, scored by exact match against corrected gold results; cost is SQL queries.
+\item[Web Exploration.] 187 Shopping tasks on the official WebArena site, reset each step and graded by WebArena-Verified; cost is pages visited.
+\item[$\tau^2$ Telecom.] Thirty support calls on $\tau^2$-Bench v1.0.1 Telecom with a simulated customer and the native evaluator; phases teach individual faults and the tail holds out fault combinations.
+\end{description}
+
+\section{Reproducibility}
+\label{app:repro}
+\begin{verbatim}
+uv sync && source .venv/bin/activate
+alb tasks                                 # steps, judge, smoke slice
+alb run <task> --system oracle -- -y      # solvability
+alb smoke <task> --system probe --n 3     # baseline keeps nothing
+alb run <task> --system baseline -m <provider/model>
+alb run <task> --system icl      -m <provider/model>
+alb report <job>                          # curves for one job
+\end{verbatim}
+\texttt{--judge-model} and \texttt{--user-model} set the judge and the $\tau^2$ customer model; both default to \texttt{--model}.
+The default model is \texttt{openrouter/openai/gpt-5.6-luna}.
