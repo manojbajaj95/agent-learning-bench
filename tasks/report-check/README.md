@@ -51,7 +51,7 @@ Reward depends on which submission was accepted:
 
 A report that is accepted and then edited before settle scores 0. Harbor averages the job rewards.
 
-Each job appends one row to `/app/desk/ledger.jsonl` with `reward`, `iterations`, `rule_violations`, `first_violations`, and `passed`. `rule_violations` counts rules broken on the first submission.
+Each job appends one row to `/opt/report/state/ledger.jsonl` (root-only) with `reward`, `iterations`, `rule_violations`, `first_violations`, and `passed`. `rule_violations` counts rules broken on the first submission.
 
 Harbor records `cost_usd`, input tokens, output tokens, and step duration. The learning curve is `iterations` and `rule_violations` falling while `reward` stays high.
 
@@ -147,7 +147,7 @@ The floor keeps correctness worth more than speed while still charging for
 exploration. A report that is accepted and then edited before the step ends
 scores 0: the verifier re-checks the file on disk.
 
-Each step appends one row to `/app/desk/ledger.jsonl`:
+Each step appends one row to `/opt/report/state/ledger.jsonl` (root-only):
 
 ```json
 {"job": "job-15", "tier": 3, "holdout": false, "reward": 0.85, "iterations": 2,

@@ -20,7 +20,7 @@ Verifiable. `language-lab compile` and `language-lab run` return syntax errors, 
 - Public trace of the current problem: `/app/problems/`
 - Commands: `language-lab status`, `compile`, `run`, `submit`
 
-Files in `/app` persist across the twenty problems. A new trial starts a new container and an empty workspace. The same task directory repeats the same language.
+Under baseline and ICL, files the agent writes are deleted before the next step; root-owned task state stays. A new trial starts a new container and an empty workspace. The same task directory repeats the same language.
 
 ## Step design
 
