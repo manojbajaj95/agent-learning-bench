@@ -61,7 +61,7 @@ Harbor also records `cost_usd`, input tokens, output tokens, and step duration.
 
 ## Running
 
-Needs Docker, Harbor, and `OPENAI_API_KEY`. The model id is `openai/gpt-5.6-luna`. Keep the broker in one terminal:
+Needs Docker and Harbor. Needs the API key for the model's provider: `OPENROUTER_API_KEY` for the default `openrouter/openai/gpt-5.6-luna`. Switch models with `--model`. Keep the broker in one terminal:
 
 ```bash
 python3 tasks/web-exploration/reset_broker.py
