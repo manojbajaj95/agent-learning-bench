@@ -15,4 +15,9 @@ tasks/web-exploration/environment/data/
 tasks/web-exploration/environment/web/state/
 tasks/web-exploration/steps/
 tasks/web-exploration/task.toml
+tasks/tau2-telecom/data/
+tasks/tau2-telecom/environment/data/
+tasks/tau2-telecom/environment/manifest.json
+tasks/tau2-telecom/steps/
+tasks/tau2-telecom/task.toml
 docs/
