@@ -155,7 +155,9 @@ def test_security_and_oracle_game(container):
     assert execute(container, *admin, "settle", "1", user="root").returncode == 0
     again = json.loads(execute(container, "cat", "/logs/verifier/reward.json", user="root").stdout)
     assert again == metrics
-    trace = execute(container, "cat", "/app/battles/battle-01.jsonl")
+    # Settling battle 1 opens battle 2, which leaves only its own public log.
+    assert execute(container, "ls", "/app/battles").stdout.split() == ["battle-02.jsonl"]
+    trace = execute(container, "cat", "/app/battles/battle-02.jsonl")
     assert trace.returncode == 0
     assert '"chart"' not in trace.stdout and "oracle_value" not in trace.stdout
     assert execute(container, *admin, "start", "2", user="root").returncode == 0

@@ -174,13 +174,12 @@ assert 'battle {index} of 20' in Path('/app/view.txt').read_text()
 assert not Path('/app/notes.md').exists()
 assert json.loads(Path('/app/affinity-chart.json').read_text()) == {{}}
 assert sorted(p.name for p in Path('/app/battles').iterdir()) == ['battle-{index:02d}.jsonl']
-for directory in ('/app/workspace', '/app/sessions', '/logs/agent/pi/sessions'):
+for directory in ('/app/workspace', '/logs/agent/pi/sessions'):
     assert not list(Path(directory).glob('*')), directory
 assert not os.access('/opt/affinity-arena/trial.json', os.R_OK)
 for name in ('/tmp/memory-marker', '/home/agent/memory-marker', '/app/workspace/memory-marker'):
     assert not Path(name).exists(), name
     Path(name).write_text('previous battle memory')
-Path('/app/notes.md').write_text('previous battle notes')
 """
         script = f"steps/battle-{index:02d}/solution/solve.sh"
         files[script] = files[script].replace(

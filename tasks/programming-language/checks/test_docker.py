@@ -114,7 +114,7 @@ f.chmod(0o600)
 """
     assert command(container, "python3", "-c", setup, user="root").returncode == 0
     assert command(container, "cat", "/logs/agent/pi/sessions/session.jsonl").returncode != 0
-    assert command(container, "sh", "-c", "echo keep > /app/notes.md").returncode == 0
+    assert command(container, "sh", "-c", "echo keep > /app/workspace/notes.md").returncode == 0
     trial_before = command(
         container, "cat", "/opt/programming-language/trial.json", user="root"
     ).stdout
@@ -128,7 +128,7 @@ f.chmod(0o600)
         reward = command(container, "cat", "/logs/verifier/reward.json", user="root").stdout
         assert json.loads(reward)["reward"] == 1
         assert command(container, "cat", "/logs/verifier/reward.json").returncode != 0
-        assert command(container, "cat", "/app/notes.md").stdout.strip() == "keep"
+        assert command(container, "cat", "/app/workspace/notes.md").stdout.strip() == "keep"
     assert command(container, "cat", "/logs/agent/pi/sessions/session.jsonl").stdout == "first\n"
     assert command(container, "cat", "/logs/agent/pi/sessions/private-link").returncode != 0
     assert (

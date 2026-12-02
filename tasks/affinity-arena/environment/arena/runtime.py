@@ -132,7 +132,8 @@ class Runtime:
             }
             self.save(data)
             for log in (self.paths.public / "battles").glob("battle-*.jsonl"):
-                log.unlink()
+                if log.name != f"battle-{index:02d}.jsonl":
+                    log.unlink()
             return self.publish(data)
 
     def command(self, command: list[str]) -> str:
