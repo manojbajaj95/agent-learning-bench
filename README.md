@@ -47,8 +47,9 @@ alb run tally --system baseline
 alb run tally --system icl
 ```
 
-- **baseline** — Harbor `pi`. Fresh chat each step. No agent files and no traces.
-- **icl** — same `pi`, with `--resume-trajectory` so earlier turns stay in context.
+- **baseline** — Harbor `pi` (`agents.pi_fresh`). Fresh chat each step. Before each step it deletes every file the agent wrote in earlier steps under `/app`, `/home/agent`, `/tmp` and `/var/tmp`. Root-owned task state stays.
+- **icl** — same agent and file reset, with `--resume-trajectory` so earlier turns stay in context.
+- **probe** — no model. Writes files each step and fails the trial if an earlier step's files survive. Run `alb smoke <task> --system probe --n 3` after changing a task's environment.
 
 ## CLI
 
