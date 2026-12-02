@@ -71,7 +71,7 @@ tasks/tally/
 
 ## Running
 
-Needs `OPENAI_API_KEY`. The model id is `openai/gpt-5.6-luna`.
+Needs the API key for the model's provider: `OPENROUTER_API_KEY` for the default `openrouter/openai/gpt-5.6-luna`. Switch models with `--model`.
 
 ```bash
 alb run tally --system baseline

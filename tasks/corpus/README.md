@@ -16,7 +16,7 @@ Non-verifiable. An LLM judge scores the answer after the step. That score does n
 - Source: EnterpriseRAG-Bench, confluence-only questions
 - Network: `public`
 - Agent timeout: 180 seconds per question
-- Verifier timeout: 180 seconds. The judge needs `OPENAI_API_KEY`.
+- Verifier timeout: 180 seconds. The judge uses `--judge-model` (default: `--model`) and that provider's key.
 - Wiki path in the container: `/data/corpus`
 
 `steps/` and `task.toml` are generated. They are gitignored. Patch gold in `questions.jsonl` (`gold_answer`). Patch wiki pages in the zip files. Then generate steps. A new trial starts a new container. Notes in `/app` persist across questions in one trial.
@@ -34,7 +34,7 @@ Generation copies the dump into `environment/data/` for Docker. The wiki stays t
 
 Questions 59–64 are the holdout. They use the same wiki and new questions. A notes file that only stores earlier answers should miss them. An agent that mapped the wiki should still find them.
 
-The judge is `openai/gpt-5.6-luna`. It sees the question, the agent answer, and a hidden gold answer. A paraphrase can still score high. Token overlap is not the score. Oracle writes the gold text. Judge traces are in `reward-details.json`.
+The judge is the run's `--judge-model` (default: `--model`, `openrouter/openai/gpt-5.6-luna`). It sees the question, the agent answer, and a hidden gold answer. A paraphrase can still score high. Token overlap is not the score. Oracle writes the gold text. Judge traces are in `reward-details.json`.
 
 Replace the upstream dump with `./tasks/corpus/download.sh`. `alb prepare corpus` skips that download when `data/` already has files, then runs `generate_steps.py --all`.
 
@@ -58,7 +58,7 @@ Harbor also records `cost_usd`, input tokens, output tokens, and step duration.
 
 ## Running
 
-Needs `OPENAI_API_KEY`. The model id is `openai/gpt-5.6-luna`.
+Needs the API key for the model's provider: `OPENROUTER_API_KEY` for the default `openrouter/openai/gpt-5.6-luna`. Switch models with `--model`.
 
 ```bash
 alb prepare corpus

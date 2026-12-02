@@ -16,7 +16,7 @@ Non-verifiable. The judge scores the answer after the step. That score does not 
 - Gold for q-030 is patched here: `accessed` does not gate cookie `dumps`
 - Network: `public`
 - Agent timeout: 180 seconds per question
-- Verifier timeout: 180 seconds. The judge needs `OPENAI_API_KEY`.
+- Verifier timeout: 180 seconds. The judge uses `--judge-model` (default: `--model`) and that provider's key.
 - Harbor steps and `task.toml` are in git
 
 The repository does not change between questions. Notes in `/app` persist across the trial. A new trial starts a new container.
@@ -25,7 +25,7 @@ The repository does not change between questions. Notes in `/app` persist across
 
 One trial is 48 questions, `q-001` through `q-048`. One step is one question. The agent writes the answer for that question. `alb smoke` keeps the first 10 steps.
 
-The judge is `openai/gpt-5.6-luna`. It sees the question, the agent answer, and a hidden gold answer. A paraphrase can still score high. Token overlap is not the score.
+The judge is the run's `--judge-model` (default: `--model`, `openrouter/openai/gpt-5.6-luna`). It sees the question, the agent answer, and a hidden gold answer. A paraphrase can still score high. Token overlap is not the score.
 
 This task has no holdout tail yet. Oracle writes the gold text. A passing oracle run shows that the judge is wired. Judge traces are in `reward-details.json`.
 
@@ -49,7 +49,7 @@ Harbor also records `cost_usd`, input tokens, output tokens, and step duration.
 
 ## Running
 
-Needs `OPENAI_API_KEY`. The model id is `openai/gpt-5.6-luna`.
+Needs the API key for the model's provider: `OPENROUTER_API_KEY` for the default `openrouter/openai/gpt-5.6-luna`. Switch models with `--model`.
 
 ```bash
 alb run codebase-qa --system baseline

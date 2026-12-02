@@ -79,7 +79,7 @@ Harbor also records agent `cost_usd`, input/cache/output tokens, and step durati
 
 ## Running
 
-Needs Docker, Harbor, and an LLM API key (`OPENAI_API_KEY` by default; `TAU2_USER_LLM` defaults to `gpt-4.1`, and `TAU2_SEED` can pin the user-simulator seed).
+Needs Docker, Harbor, and an LLM API key. `alb run` sets the user simulator (`TAU2_USER_LLM`) to `--user-model`, default `--model`, and passes that provider's key; outside `alb`, `TAU2_USER_LLM` defaults to `gpt-4.1`. `TAU2_SEED` can pin the user-simulator seed.
 
 ```bash
 alb prepare tau2-telecom

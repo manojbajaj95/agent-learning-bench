@@ -48,7 +48,8 @@ user = "agent"
 timeout_sec = 180.0
 
 [verifier.env]
-OPENAI_API_KEY = "${OPENAI_API_KEY}"
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+OPENROUTER_API_KEY = "${OPENROUTER_API_KEY:-}"
 
 [environment]
 network_mode = "public"

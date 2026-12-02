@@ -60,15 +60,18 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 alb --help
 ```
 
-Commands: `prepare`, `smoke`, `run`, `upload`, `report`, `systems`, `tasks`.
+Commands: `tasks`, `systems`, `prepare`, `smoke`, `run`, `show`, `report`, `upload`, `clean`.
 
 ```bash
+alb tasks                                   # state, step count, judge, smoke slice per task
 alb systems
 alb prepare database-analytics
 alb smoke database-analytics --system baseline
-alb run database-analytics --system icl
-alb upload database-analytics-icl
-alb report database-analytics-icl
+alb run database-analytics --system icl --report
+alb show                                    # latest job: trials, errors, reward, cost
+alb report database-analytics-icl-20261202-101500
+alb upload database-analytics-icl-20261202-101500
+alb clean --dry-run                         # smoke slices and generated steps
 ```
 
 Systems come from [`systems.toml`](systems.toml). Smoke is the first 10 steps. `prepare` skips `download.sh` when `data/` already has files. Extra Harbor flags go after `--`.
@@ -77,7 +80,21 @@ Systems come from [`systems.toml`](systems.toml). Smoke is the first 10 steps. `
 alb run tally --system icl -- --force-build
 ```
 
-Reports go to `reports/latest.md`, `reports/latest.html`, and SVG charts.
+Each run gets a new job, `<task>-<system>[-n<N>]-<timestamp>`. Pass `--job-name` to pick one; an existing name needs `--resume`. `run` and `smoke` check Harbor, Docker, and the provider key before building, print a one-line job summary with the failing log line per errored trial, and exit 1 when a trial errored.
+
+### Models
+
+`--model` (`-m`) takes a `provider/model` id. The default in `systems.toml` is `openrouter/openai/gpt-5.6-luna`, which needs `OPENROUTER_API_KEY`. The same model grades LLM-judged tasks (`corpus`, `codebase-qa`) and plays the tau2 user simulator unless `--judge-model` or `--user-model` is set.
+
+```bash
+export OPENROUTER_API_KEY=...
+alb smoke codebase-qa -m openrouter/openai/gpt-5.4-mini
+alb run tau2-telecom -m openrouter/anthropic/claude-sonnet-4.6 --user-model openrouter/openai/gpt-5.4-mini
+```
+
+Keys go to Harbor as `${VAR}` templates, so the printed command holds no secret.
+
+`alb report <job>` writes `reports/<job>/latest.md`, `latest.html`, and SVG charts.
 
 ## Feedback domains
 

@@ -14,6 +14,7 @@ from alb.bench import (
     harbor_example,
     harbor_run_cmd,
     needs_slice,
+    provider_key,
     script_has_flag,
     slice_task,
     system_names,
@@ -198,6 +199,73 @@ def test_extra_harbor_flags_after_dash() -> None:
     assert "--force-build" in result.stdout
 
 
+def _cmd(task: str, system: str = "baseline", **kw) -> list[str]:
+    cmd, _env = harbor_run_cmd(
+        ROOT / "tasks" / task,
+        system,
+        model=kw.pop("model", "openrouter/openai/gpt-5.4-mini"),
+        job_name="j",
+        jobs_dir=ROOT / "jobs",
+        timeout=5.0,
+        n_concurrent=1,
+        upload=False,
+        public=False,
+        extra=[],
+        **kw,
+    )
+    return cmd
+
+
+def test_provider_key() -> None:
+    assert provider_key("openrouter/openai/gpt-5.4-mini") == "OPENROUTER_API_KEY"
+    assert provider_key("openai/gpt-5.6-luna") == "OPENAI_API_KEY"
+    assert provider_key("gpt-4.1") == "OPENAI_API_KEY"
+    assert provider_key(None) is None
+
+
+def test_judge_model_reaches_verifier() -> None:
+    os.environ["OPENROUTER_API_KEY"] = os.environ.get("OPENROUTER_API_KEY", "test-key")
+    cmd = _cmd("codebase-qa", judge_model="openrouter/openai/gpt-5.4-mini")
+    assert "REWARDKIT_JUDGE=openrouter/openai/gpt-5.4-mini" in cmd
+    assert "OPENROUTER_API_KEY=${OPENROUTER_API_KEY}" in cmd
+    assert os.environ["OPENROUTER_API_KEY"] not in " ".join(cmd)
+    assert not any(a.startswith("TAU2_USER_LLM") for a in cmd)
+
+
+def test_user_model_reaches_tau2() -> None:
+    cmd = _cmd("tau2-telecom", user_model="openrouter/openai/gpt-5.4-mini")
+    i = cmd.index("TAU2_USER_LLM=openrouter/openai/gpt-5.4-mini")
+    assert cmd[i - 1] == "--ae"
+    assert not any(a.startswith("REWARDKIT_JUDGE") for a in cmd)
+
+
+def test_tally_gets_no_model_env() -> None:
+    cmd = _cmd("tally", judge_model="x/y", user_model="x/y")
+    assert "--ve" not in cmd and "--ae" not in cmd
+
+
+def test_cli_model_flag_switches_all_models() -> None:
+    result = runner.invoke(
+        app,
+        ["run", "codebase-qa", "-m", "openrouter/openai/gpt-5.4-mini", "--dry-run"],
+    )
+    assert result.exit_code == 0, result.stdout
+    assert "-m openrouter/openai/gpt-5.4-mini" in result.stdout
+    assert "REWARDKIT_JUDGE=openrouter/openai/gpt-5.4-mini" in result.stdout
+
+
+def test_default_job_name_is_unique() -> None:
+    assert default_job_name("tally", "icl", 2) == "tally-icl-n2"
+    assert default_job_name("tally", "icl", None, stamp="20261202-1") == "tally-icl-20261202-1"
+
+
+def test_tasks_table() -> None:
+    result = runner.invoke(app, ["tasks"])
+    assert result.exit_code == 0
+    assert result.stdout.splitlines()[0].split()[:3] == ["task", "state", "steps"]
+    assert "tally" in result.stdout
+
+
 def _tmp() -> Path:
     import tempfile
 
@@ -214,4 +282,11 @@ if __name__ == "__main__":
     test_svg_and_extras()
     test_dry_run_smoke_icl()
     test_extra_harbor_flags_after_dash()
+    test_provider_key()
+    test_judge_model_reaches_verifier()
+    test_user_model_reaches_tau2()
+    test_tally_gets_no_model_env()
+    test_cli_model_flag_switches_all_models()
+    test_default_job_name_is_unique()
+    test_tasks_table()
     print("ok")
