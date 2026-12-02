@@ -22,7 +22,7 @@ ZIPS = ("confluence_slice_0001.zip", "confluence_slice_0002.zip")
 INSTRUCTION = (ROOT / "instruction.md").read_text()
 TASK_TOML_HEAD = """\
 schema_version = "1.4"
-artifacts = ["/app/answer.json", "/app/question.md", "/app/notes.md", "/app/sessions"]
+artifacts = ["/app/answer.json", "/app/question.md", "/app/sessions"]
 multi_step_reward_strategy = "mean"
 
 [task]

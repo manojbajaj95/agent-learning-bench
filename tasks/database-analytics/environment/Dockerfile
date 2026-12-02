@@ -21,7 +21,7 @@ RUN chmod 755 /opt/f1/f1.py \
     && chmod 755 /usr/local/bin/db \
     && printf '%s\n' 'agent ALL=(root) NOPASSWD: /usr/bin/python3 /opt/f1/f1.py query *' > /etc/sudoers.d/f1 \
     && chmod 440 /etc/sudoers.d/f1 \
-    && mkdir -p /app/sessions \
+    && mkdir -p /app \
     && chown -R agent:agent /app
 
 WORKDIR /app

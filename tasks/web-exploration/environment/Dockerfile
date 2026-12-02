@@ -24,8 +24,7 @@ RUN mkdir -p /app /opt/webarena /logs/agent /logs/verifier \
     && cp -R "$(npm root -g)/agent-browser/skills/agent-browser" \
        /home/agent/.agents/skills/agent-browser \
     && printf '%s\n' '{"args":["--no-sandbox","--disable-dev-shm-usage"]}' \
-       > /home/agent/agent-browser.json \
-    && touch /app/notes.md
+       > /home/agent/agent-browser.json
 
 COPY webarena/runtime.py /opt/webarena/runtime.py
 COPY data/ /opt/webarena/

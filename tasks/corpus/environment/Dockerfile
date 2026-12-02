@@ -25,7 +25,7 @@ RUN mkdir -p /data/corpus /tmp/c \
     && chmod 644 /opt/corpus/questions.json \
     && chmod -R a+rX /data/corpus \
     && chmod -R a-w /data/corpus \
-    && mkdir -p /app/sessions \
+    && mkdir -p /app \
     && chown -R agent:agent /app
 
 WORKDIR /app

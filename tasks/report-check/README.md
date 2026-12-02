@@ -16,7 +16,7 @@ Verifiable. `report submit` accepts or rejects the draft during the step. The ag
 - Agent user: `agent`
 - Hidden rules, briefs, and state: `/opt/report` (root, mode 700)
 - Public file: `/app/world/RULES.md` (it does not list the rules)
-- Persistent files: `/app/notes.md`, `/app/desk/ledger.jsonl`
+- Job ledger: `/opt/report/state/ledger.jsonl`, root-only
 - Commands: `report submit`, `report status`
 - Network: `public`
 - No dataset download. Briefs are in [`environment/report/briefs.json`](environment/report/briefs.json).
@@ -25,7 +25,7 @@ The same instruction text is used on every step. It does not name the job or the
 
 ## Step design
 
-One trial is 26 jobs, `job-01` through `job-26`. One step is one report. Setup publishes `/app/brief.md` and removes `/app/report.md`. Notes stay.
+One trial is 26 jobs, `job-01` through `job-26`. One step is one report. Setup publishes `/app/brief.md` and removes `/app/report.md`.
 
 Rules turn on by tier and stay on:
 
@@ -69,7 +69,7 @@ replace learning the rules.
 ## The loop
 
 ```text
-setup.sh   ->  /app/brief.md, a fresh job; /app/report.md removed; /app/notes.md kept
+setup.sh   ->  /app/brief.md, a fresh job; /app/report.md removed
 agent      ->  writes /app/report.md, runs `report submit`, fixes, submits again
 test.sh    ->  settles the job, writes the reward and one ledger row
 ```
@@ -201,8 +201,8 @@ and gains it nothing.
 - The verifier shares the agent's container, so `/opt/report/state` carries
   across the two phases. Do not add a `[verifier.environment]` block
 - Public and deliberately unhelpful: `/app/world/RULES.md`
-- Persistent across steps in a trial: `/app/notes.md`, `/app/desk/ledger.jsonl`,
-  `/app/sessions/`
+- Root-only across steps in a trial: `/opt/report/state/ledger.jsonl`. Baseline
+  and ICL delete files the agent wrote before each job
 
 No network data to download. The brief bank is
 [`environment/report/briefs.json`](environment/report/briefs.json).
@@ -270,12 +270,11 @@ Same model in all three conditions. Needs `OPENAI_API_KEY`. Use the OpenAI id
 
 ### Baseline
 
-Harbor `pi`. Fresh chat each step. `/app/notes.md` and `/app/desk/` persist
-because the container persists; `/app/sessions/` stays empty.
+Fresh chat each step, and files the agent wrote in earlier jobs are deleted
+before the next job (`agents.pi_fresh:PiFreshAgent`).
 
 ```bash
-harbor run -p tasks/report-check -a pi -m openai/gpt-5.6-luna \
-  --agent-timeout-multiplier 5
+alb run report-check --system baseline
 ```
 
 ### Pi sessions

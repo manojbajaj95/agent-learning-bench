@@ -1,6 +1,6 @@
 schema_version = "1.4"
 multi_step_reward_strategy = "mean"
-artifacts = ["/app/view.txt", "/app/notes.md", "/app/workspace", "/app/sessions"]
+artifacts = ["/app/view.txt", "/app/workspace", "/app/sessions"]
 
 [task]
 name = "agent-learning-bench/programming-language"

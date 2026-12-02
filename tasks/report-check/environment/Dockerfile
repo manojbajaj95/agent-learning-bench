@@ -18,10 +18,9 @@ RUN printf '%s\n' '#!/bin/sh' 'exec python3 /opt/report/cli.py "$@"' \
     && printf '%s\n' 'agent ALL=(root) NOPASSWD: /usr/local/bin/report-desk' \
       > /etc/sudoers.d/report-desk \
     && chmod 440 /etc/sudoers.d/report-desk \
-    && mkdir -p /opt/report/state /app/world /app/sessions /app/desk \
+    && mkdir -p /opt/report/state /app/world \
     && cp /opt/report/RULES.md /app/world/RULES.md \
     && chmod 644 /app/world/RULES.md \
-    && touch /app/notes.md \
     && chown -R agent:agent /app \
     && chown -R root:root /opt/report \
     && chmod 700 /opt/report

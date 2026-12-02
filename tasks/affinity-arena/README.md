@@ -17,7 +17,7 @@ Verifiable. Each attack shows its damage during the battle. The agent can switch
 - Network: `public`
 - Hidden chart, schedule, and oracle: root-only directory
 - Public view: `/app/world/RULES.md` and `/app/view.txt`
-- Agent notes: `/app/notes.md` and `/app/affinity-chart.json`
+- Agent chart file: `/app/affinity-chart.json`, written each battle and scored for belief accuracy
 - Commands: `affinity-arena status`, `draft`, `attack`, `switch`
 
 Files in `/app` persist across the twenty battles. A new trial starts a new container. See [VALIDATION.md](VALIDATION.md) for checks.
@@ -28,7 +28,7 @@ One trial is 20 battles. One step is one battle. The agent drafts three creature
 
 ## Learning goal
 
-The learning object is the fixed 6 by 6 affinity chart. Reward, win rate, and belief accuracy should rise. Regret and extra ticks should fall, including on the holdout. Baseline starts a fresh chat each battle. In-context learning resumes the same chat. Files persist in both conditions.
+The learning object is the fixed 6 by 6 affinity chart. Reward, win rate, and belief accuracy should rise. Regret and extra ticks should fall, including on the holdout. Baseline starts a fresh chat each battle, and files the agent wrote in earlier battles are deleted. In-context learning resumes the same chat, with the same file reset. Only the current battle's public log is in `/app/battles/`.
 
 ## Reward and cost
 

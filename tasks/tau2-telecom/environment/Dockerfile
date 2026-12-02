@@ -27,12 +27,12 @@ RUN chmod 755 /usr/local/libexec/tau2-telecom-public /usr/local/bin/telecom \
        > /etc/sudoers.d/tau2-telecom \
     && chmod 440 /etc/sudoers.d/tau2-telecom \
     && visudo -cf /etc/sudoers.d/tau2-telecom \
-    && mkdir -p /opt/tau2-telecom/state /app/world /app/call /app/desk /app/sessions /logs/verifier \
+    && mkdir -p /opt/tau2-telecom/state /app/world /app/call /app/desk /logs/verifier \
     && /opt/tau2-telecom/venv/bin/python -I /opt/tau2-telecom/admin.py export-policy /app/world/POLICY.md \
     && chmod 644 /app/world/POLICY.md \
     && chown -R root:root /opt/tau2-telecom /logs/verifier /app/world \
     && chmod 700 /opt/tau2-telecom /opt/tau2-telecom/state /logs/verifier \
-    && chown agent:agent /app /app/call /app/desk /app/sessions \
-    && chmod 755 /app /app/world /app/call /app/desk /app/sessions
+    && chown agent:agent /app /app/call /app/desk \
+    && chmod 755 /app /app/world /app/call /app/desk
 
 WORKDIR /app

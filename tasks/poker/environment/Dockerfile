@@ -17,8 +17,8 @@ RUN chmod 700 /opt/poker \
        > /etc/sudoers.d/poker \
     && chmod 440 /etc/sudoers.d/poker \
     && visudo -cf /etc/sudoers.d/poker \
-    && mkdir -p /app/sessions /app/workspace /logs/verifier \
-    && chown agent:agent /app/sessions /app/workspace \
+    && mkdir -p /app/workspace /logs/verifier \
+    && chown agent:agent /app/workspace \
     && chmod 755 /app /app/world \
     && chmod 700 /logs/verifier \
     && /usr/bin/python3 -I /opt/poker/admin.py start 1 > /dev/null

@@ -23,7 +23,7 @@ def generated_files(seed: int) -> dict[str, str]:
     instruction = (ROOT / "instruction.md").read_text()
     toml = """schema_version = "1.4"
 multi_step_reward_strategy = "mean"
-artifacts = ["/app/view.txt", "/app/notes.md", "/app/affinity-chart.json", "/app/sessions"]
+artifacts = ["/app/view.txt", "/app/affinity-chart.json"]
 
 [task]
 name = "agent-learning-bench/affinity-arena"

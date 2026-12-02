@@ -24,8 +24,7 @@ REWARD_JSON = Path(os.environ.get("REPORT_REWARD_JSON", "/logs/verifier/reward.j
 
 BRIEF_PATH = APP / "brief.md"
 REPORT_PATH = APP / "report.md"
-NOTES_PATH = APP / "notes.md"
-LEDGER_PATH = APP / "desk" / "ledger.jsonl"
+LEDGER_PATH = STATE_DIR / "ledger.jsonl"
 STATE_PATH = STATE_DIR / "current.json"
 
 MAX_SUBMISSIONS = 6
@@ -507,14 +506,10 @@ def cmd_brief(job_id: int) -> str:
     guard_open(job_id)
     brief = brief_by_id(job_id)
     APP.mkdir(parents=True, exist_ok=True)
-    LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
     BRIEF_PATH.write_text(render_brief(brief), encoding="utf-8")
     hand_to_agent(BRIEF_PATH)
     if REPORT_PATH.exists():
         REPORT_PATH.unlink()
-    if not NOTES_PATH.exists():
-        NOTES_PATH.write_text("", encoding="utf-8")
-    hand_to_agent(NOTES_PATH)
     write_state(
         {
             "job": step_name(job_id),

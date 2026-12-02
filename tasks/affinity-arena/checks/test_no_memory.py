@@ -171,7 +171,7 @@ import json, os
 from pathlib import Path
 assert os.geteuid() == 2000
 assert 'battle {index} of 20' in Path('/app/view.txt').read_text()
-assert Path('/app/notes.md').read_text() == ''
+assert not Path('/app/notes.md').exists()
 assert json.loads(Path('/app/affinity-chart.json').read_text()) == {{}}
 assert sorted(p.name for p in Path('/app/battles').iterdir()) == ['battle-{index:02d}.jsonl']
 for directory in ('/app/workspace', '/app/sessions', '/logs/agent/pi/sessions'):

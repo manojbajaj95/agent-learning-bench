@@ -13,9 +13,9 @@ build exhaustive search solvers, install packages, or repeatedly reread logs.
 Keep reasoning brief. If a helper is necessary, run it with `timeout 5`;
 if it times out, abandon that computation and play the next action.
 
-Update `/app/affinity-chart.json` with observed multipliers only, as
+Write the multipliers you know to `/app/affinity-chart.json`, as
 `{"attack affinity": {"defender affinity": 2}}`. Leave out unknown cells.
 You can create helper files in `/app/workspace/`.
 
-Save observed chart entries once the battle ends, then stop.
+Write the chart file once the battle ends, then stop.
 Do not try to restart it.
