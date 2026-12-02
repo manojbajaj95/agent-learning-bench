@@ -18,9 +18,11 @@ category = "games"
 tags = ["cards", "multi-step", "learning"]
 
 [agent]
+user = "agent"
 timeout_sec = 60.0
 
 [verifier]
+user = "root"
 timeout_sec = 30.0
 
 [environment]

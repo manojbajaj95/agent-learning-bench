@@ -54,6 +54,8 @@ def cmd_shuffle() -> None:
 
 def cmd_view() -> None:
     """Write /app/view.txt for the current turn (last card only)."""
+    if not DECK_PATH.exists():
+        cmd_shuffle()
     deck = _read_deck()
     cursor = _read_cursor()
     turn = cursor + 1

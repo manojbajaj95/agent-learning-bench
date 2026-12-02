@@ -15,7 +15,8 @@ Verifiable. Each turn settles after the agent writes a bet. The next turn shows 
 - Image: `ubuntu:24.04` with `python3`
 - Network: `public`
 - Agent timeout: 60 seconds per turn. Raise it with `--agent-timeout-multiplier`.
-- Hidden deck: `/opt/tally/deck.txt`
+- Agent user: `agent`. The verifier runs as root.
+- Hidden deck: `/opt/tally/deck.txt`, readable by root only. The deck is shuffled on the first view of a container.
 - Public view: `/app/view.txt` (turn number and the last card only)
 - Engine: [`environment/tally/game.py`](environment/tally/game.py)
 
@@ -26,6 +27,8 @@ Files in `/app` persist across the twelve turns. A new trial starts a new contai
 One trial is twelve turns, `turn-1` through `turn-12`. One turn is one card. The deck has 4 red, 4 blue, and 4 yellow cards. It is shuffled once at the start.
 
 Each turn the agent writes `{ "color": "red"|"blue"|"yellow" }` to `/app/bet.json`. The instructions are in [`steps/turn-1/instruction.md`](steps/turn-1/instruction.md). The same contract applies on every turn.
+
+The oracle (`steps/*/solution/solve.sh`) is a reference counting policy, not a perfect score: it records each revealed card and bets the color with the most cards left.
 
 There is no separate holdout. The deck is small, and the last turns are the transfer check: a count of the remaining cards should beat a guess.
 
