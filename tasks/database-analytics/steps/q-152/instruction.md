@@ -9,7 +9,7 @@ Those paths are blocked. Query it only with:
 db query "<sql>"
 ```
 
-`db query` runs one read-only SQL statement and prints JSON rows.
+`db query` runs one read-only SQL statement and prints JSON rows, at most 100 of them.
 Use ordinary SQL to inspect tables (for example `sqlite_master` and `PRAGMA`).
 
 Read `/app/question.md`. It has the question and a **Required output** block.

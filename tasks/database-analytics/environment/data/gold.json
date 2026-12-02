@@ -441,7 +441,7 @@
   },
   {
     "question_id": 956,
-    "SQL": "SELECT TRIM(\"forename\" || ' ' || \"surname\") AS full_name FROM (SELECT T2.forename, T2.surname FROM results AS T1 INNER JOIN drivers AS T2 on T1.driverId = T2.driverId WHERE STRFTIME('%Y', T2.dob) > '1975' AND T1.rank = 2) AS _fmt"
+    "SQL": "SELECT DISTINCT TRIM(\"forename\" || ' ' || \"surname\") AS full_name FROM (SELECT T2.forename, T2.surname FROM results AS T1 INNER JOIN drivers AS T2 on T1.driverId = T2.driverId WHERE STRFTIME('%Y', T2.dob) > '1975' AND T1.rank = 2) AS _fmt ORDER BY full_name"
   },
   {
     "question_id": 957,

@@ -111,12 +111,11 @@ def test_slice_keeps_first_n(tmp_path: Path) -> None:
     assert "turn-11" not in text
 
 
-def test_prepare_skips_ready_task() -> None:
-    assert task_is_ready(ROOT / "tasks" / "tally")
-    result = runner.invoke(app, ["prepare", "tally", "--dry-run"])
+def test_prepare_regenerates_all_steps() -> None:
+    # a partial `generate_steps.py --n 10` must not become the full run
+    result = runner.invoke(app, ["prepare", "corpus", "--dry-run"])
     assert result.exit_code == 0
-    assert "skip generate" in result.stdout
-    assert "generate_steps.py" not in result.stdout
+    assert "generate_steps.py --all" in result.stdout
 
 
 def test_smoke_slices_without_rewriting() -> None:
@@ -182,6 +181,16 @@ def test_svg_and_extras() -> None:
     )
     assert summary["steps"][0]["extras"]["db_queries"] == 4.0
     assert summary["extras"]["db_queries"] == 4.0
+
+
+def test_final_reward_task_uses_trial_reward() -> None:
+    # poker scores the final hand; the trial reward is not the step mean
+    step = lambda r: {"name": "h", "verifier_result": {"rewards": {"reward": r}}}
+    row = summarize_trial(
+        {"step_results": [step(1), step(5)], "verifier_result": {"rewards": {"reward": 5}}}
+    )
+    assert row["mean_reward"] == 3
+    assert row["trial_reward"] == 5
 
 
 def test_dry_run_smoke_icl() -> None:

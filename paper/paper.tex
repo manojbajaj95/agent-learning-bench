@@ -7,12 +7,15 @@
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{placeins}
 \usepackage{tabularx}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \usepackage{caption}
 \captionsetup[table]{skip=6pt}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 \usepackage[capitalize,noabbrev]{cleveref}
@@ -46,6 +49,7 @@ Devin (Cognition AI), an AI agent, ran each task with the oracle and the no-mode
 The pilot numbers in \cref{tab:pilot} come from Manoj's earlier runs \citep{bajaj2026blog}; Devin did not rerun them.
 Stages: idea human; literature mixed; experiments mixed; analysis mixed; writing AI draft with human review pending.
 
+\FloatBarrier
 \bibliographystyle{plainnat}
 \bibliography{references}
 

@@ -134,6 +134,10 @@ def summarize_trial(result: dict[str, Any]) -> dict[str, Any]:
 
     points_sum = float(sum(step_rewards)) if step_rewards else None
     mean_reward = points_sum / len(step_rewards) if step_rewards else None
+    # Harbor's trial reward follows the task's multi_step_reward_strategy (mean or final)
+    trial_reward = _reward_from_verifier(result.get("verifier_result")) if steps else None
+    if trial_reward is None:
+        trial_reward = mean_reward
 
     exception = (result.get("exception_info") or {}).get("exception_type")
     if not exception:
@@ -153,6 +157,7 @@ def summarize_trial(result: dict[str, Any]) -> dict[str, Any]:
         "task_name": result.get("task_name"),
         "points_sum": points_sum,
         "mean_reward": mean_reward,
+        "trial_reward": trial_reward,
         "n_steps": len(steps) or (1 if step_rewards else 0),
         "cost_usd": _sum_optional(costs),
         "duration_sec": agent_wall if agent_wall is not None else wall,
