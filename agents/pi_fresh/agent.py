@@ -1,0 +1,86 @@
+"""Harbor pi that keeps no agent-written files between steps."""
+
+from __future__ import annotations
+
+import shlex
+from typing import override
+
+from harbor.agents.installed.pi import Pi
+from harbor.environments.base import BaseEnvironment
+from harbor.models.agent.context import AgentContext
+
+STATE_DIR = "/var/lib/alb-fresh"
+MARKER = f"{STATE_DIR}/step-end"
+START = f"{STATE_DIR}/installed"
+IMAGE_DIRS = f"{STATE_DIR}/image-dirs"
+WIPE_ROOTS = ("/app", "/home/agent", "/tmp", "/var/tmp")
+
+
+def wipe_command(uid: int | str = "agent") -> str:
+    """Shell that deletes what `uid` wrote before the last step ended.
+
+    ctime is set by the kernel, so the agent cannot backdate a file. Files
+    from the image and agent install are older than START; files from the
+    next step's workdir upload and setup.sh are newer than MARKER. Both stay.
+    """
+    roots = " ".join(shlex.quote(r) for r in WIPE_ROOTS)
+    user = shlex.quote(str(uid))
+    return (
+        f"[ -f {MARKER} ] && [ -f {START} ] || exit 0; "
+        f"for r in {roots}; do [ -d \"$r\" ] || continue; "
+        f"dirs=$(find \"$r\" -xdev -mindepth 1 -depth -type d -user {user} -cnewer {START} ! -cnewer {MARKER} 2>/dev/null | grep -vxF -f {IMAGE_DIRS}); "
+        f"find \"$r\" -xdev -mindepth 1 -user {user} ! -type d -cnewer {START} ! -cnewer {MARKER} -delete 2>/dev/null; "
+        "[ -n \"$dirs\" ] && printf '%s\\n' \"$dirs\" | xargs -r -d '\\n' rmdir 2>/dev/null; "
+        "done; true"
+    )
+
+
+class PiFreshAgent(Pi):
+    """Pi that starts every step with no files the agent wrote earlier.
+
+    Harbor keeps the container between steps, so plain pi can carry notes,
+    caches and old answers from one step to the next. Root-owned engine state
+    is kept.
+    """
+
+    @staticmethod
+    @override
+    def name() -> str:
+        return "pi-fresh"
+
+    @override
+    async def install(self, environment: BaseEnvironment) -> None:
+        await super().install(environment)
+        await self._record_image(environment)
+
+    async def _record_image(self, environment: BaseEnvironment) -> None:
+        roots = " ".join(shlex.quote(r) for r in WIPE_ROOTS)
+        await self.exec_as_root(
+            environment,
+            command=(
+                f"mkdir -p {STATE_DIR} && chmod 700 {STATE_DIR} && "
+                f"find {roots} -xdev -type d 2>/dev/null > {IMAGE_DIRS}; "
+                f"[ -f {START} ] || touch {START}; true"
+            ),
+        )
+
+    @override
+    async def run(
+        self,
+        instruction: str,
+        environment: BaseEnvironment,
+        context: AgentContext,
+    ) -> None:
+        await self.exec_as_root(environment, command=wipe_command())
+        try:
+            await self._run_agent(instruction, environment, context)
+        finally:
+            await self.exec_as_root(environment, command=f"touch {MARKER}")
+
+    async def _run_agent(
+        self,
+        instruction: str,
+        environment: BaseEnvironment,
+        context: AgentContext,
+    ) -> None:
+        await super().run(instruction, environment, context)

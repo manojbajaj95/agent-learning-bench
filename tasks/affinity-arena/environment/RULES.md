@@ -39,7 +39,7 @@ affinity-arena switch <creature>
 
 `status` is free. Invalid commands do not advance the battle. Each accepted
 attack or switch advances one tick. The returned view and `/app/view.txt`
-show the same observations. Public battle logs are in `/app/battles/`.
+show the same observations. The public log of the current battle is in `/app/battles/`.
 
 Record observed multipliers in `/app/affinity-chart.json`, with attack
 affinities as outer keys and defender affinities as inner keys, for example

@@ -16,8 +16,8 @@ RUN chmod 700 /opt/tally \
        > /etc/sudoers.d/tally \
     && chmod 440 /etc/sudoers.d/tally \
     && visudo -cf /etc/sudoers.d/tally \
-    && mkdir -p /app/world /app/sessions \
+    && mkdir -p /app/world \
     && cp /opt/tally/RULES.md /app/world/RULES.md \
-    && chown agent:agent /app /app/sessions
+    && chown agent:agent /app
 
 WORKDIR /app

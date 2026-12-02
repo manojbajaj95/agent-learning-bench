@@ -12,12 +12,14 @@ agent_timeout_multiplier = 5.0
 n_concurrent = 1
 
 [systems.baseline]
-summary = "Harbor pi. Fresh chat each step. No session files."
-agent = "pi"
+summary = "Harbor pi. Fresh chat each step. Files the agent wrote are deleted before the next step."
+agent = "agents.pi_fresh:PiFreshAgent"
+pythonpath = "."
 
 [systems.icl]
-summary = "Same pi. Resume the chat across steps (--resume-trajectory)."
-agent = "pi"
+summary = "Same as baseline, but the chat resumes across steps (--resume-trajectory)."
+agent = "agents.pi_fresh:PiFreshAgent"
+pythonpath = "."
 flags = ["--resume-trajectory"]
 
 [systems.sessions]
@@ -28,4 +30,10 @@ pythonpath = "."
 [systems.oracle]
 summary = "Harbor oracle. Writes the hidden solution. No model call."
 agent = "oracle"
+needs_model = false
+
+[systems.probe]
+summary = "No model. Writes files each step and fails if an earlier step's files survive (checks the baseline reset)."
+agent = "agents.pi_fresh:MemoryProbeAgent"
+pythonpath = "."
 needs_model = false

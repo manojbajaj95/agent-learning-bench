@@ -19,7 +19,7 @@ Non-verifiable. An LLM judge scores the answer after the step. That score does n
 - Verifier timeout: 180 seconds. The judge uses `--judge-model` (default: `--model`) and that provider's key.
 - Wiki path in the container: `/data/corpus`
 
-`steps/` and `task.toml` are generated. They are gitignored. Patch gold in `questions.jsonl` (`gold_answer`). Patch wiki pages in the zip files. Then generate steps. A new trial starts a new container. Notes in `/app` persist across questions in one trial.
+`steps/` and `task.toml` are generated. They are gitignored. Patch gold in `questions.jsonl` (`gold_answer`). Patch wiki pages in the zip files. Then generate steps. A new trial starts a new container. Under baseline and ICL, files the agent writes are deleted before the next step; root-owned task state stays.
 
 ## Step design
 

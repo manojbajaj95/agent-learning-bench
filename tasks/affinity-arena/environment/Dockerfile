@@ -17,10 +17,9 @@ RUN chmod 700 /opt/affinity-arena \
        > /etc/sudoers.d/affinity-arena \
     && chmod 440 /etc/sudoers.d/affinity-arena \
     && visudo -cf /etc/sudoers.d/affinity-arena \
-    && mkdir -p /app/battles /app/sessions /app/workspace /logs/verifier \
-    && touch /app/notes.md \
+    && mkdir -p /app/battles /app/workspace /logs/verifier \
     && printf '{}\n' > /app/affinity-chart.json \
-    && chown agent:agent /app/notes.md /app/affinity-chart.json /app/sessions /app/workspace \
+    && chown agent:agent /app/affinity-chart.json /app/workspace \
     && chmod 755 /app /app/world /app/battles \
     && chmod 700 /logs/verifier \
     && /usr/bin/python3 -I /opt/affinity-arena/admin.py start 1 > /dev/null

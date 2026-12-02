@@ -19,7 +19,7 @@ Non-verifiable. The verifier compares `/app/answer.json` with the gold result af
 - Verifier timeout: 60 seconds
 - Harbor steps and `task.toml` are in git
 
-The database does not change between questions. Files in `/app` persist across the trial. A new trial starts a new container.
+The database does not change between questions. Under baseline and ICL, files the agent writes are deleted before the next step; root-owned task state stays. A new trial starts a new container.
 
 ## Step design
 

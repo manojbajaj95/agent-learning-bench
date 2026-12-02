@@ -46,7 +46,7 @@ def test_icl_cmd_resumes() -> None:
         "-p",
         str(ROOT / "tasks" / "tally"),
         "-a",
-        "pi",
+        "agents.pi_fresh:PiFreshAgent",
     ]
     assert "--resume-trajectory" in cmd
     assert "--yes" not in cmd
@@ -151,13 +151,13 @@ def test_generate_n_flag() -> None:
 
 def test_systems_toml_is_source() -> None:
     names = system_names()
-    assert names == ["baseline", "icl", "sessions", "oracle"]
+    assert names == ["baseline", "icl", "sessions", "oracle", "probe"]
     icl = system_spec("icl")
-    assert icl["agent"] == "pi"
+    assert icl["agent"] == "agents.pi_fresh:PiFreshAgent"
     assert "--resume-trajectory" in icl["flags"]
     sessions = system_spec("sessions")
     assert sessions["pythonpath"] == str(ROOT)
-    assert harbor_example("icl").startswith("harbor run")
+    assert "harbor run" in harbor_example("icl")
     assert "--resume-trajectory" in harbor_example("icl")
     assert "PYTHONPATH=." in harbor_example("sessions")
     assert default_job_name("tally", "icl", None) == "tally-icl"
@@ -272,6 +272,17 @@ def _tmp() -> Path:
     return Path(tempfile.mkdtemp())
 
 
+def test_baseline_resets_agent_files() -> None:
+    for system in ("baseline", "icl"):
+        assert system_spec(system)["agent"] == "agents.pi_fresh:PiFreshAgent"
+        assert system_spec(system)["pythonpath"] == str(ROOT)
+    probe = system_spec("probe")
+    assert probe["agent"] == "agents.pi_fresh:MemoryProbeAgent"
+    assert probe["needs_model"] is False
+    agent = (ROOT / "agents" / "pi_fresh" / "agent.py").read_text()
+    assert "-cnewer {START} ! -cnewer {MARKER}" in agent
+
+
 if __name__ == "__main__":
     test_icl_cmd_resumes()
     test_sessions_cmd_sets_pythonpath()
@@ -289,4 +300,5 @@ if __name__ == "__main__":
     test_cli_model_flag_switches_all_models()
     test_default_job_name_is_unique()
     test_tasks_table()
+    test_baseline_resets_agent_files()
     print("ok")

@@ -1,5 +1,5 @@
 schema_version = "1.4"
-artifacts = ["/app/answer.json", "/app/question.md", "/app/notes.md", "/app/sessions"]
+artifacts = ["/app/answer.json", "/app/question.md", "/app/sessions"]
 multi_step_reward_strategy = "mean"
 
 [task]

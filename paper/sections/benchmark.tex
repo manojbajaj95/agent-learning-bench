@@ -1,0 +1,77 @@
+\section{Benchmark}
+\label{sec:benchmark}
+
+\subsection{Task formulation}
+A task is a world $W$ and an ordered list of jobs $x_1,\dots,x_T$.
+A trial runs one learning system $S$ on one task: Harbor starts one container for $W$ and runs the jobs as consecutive steps.
+At step $j$ the system sees the job instruction and the world, acts, and the verifier writes a reward $r_j^S \in \mathbb{R}$ and a vector of cost metrics $c_j^S$ (tool calls, environment actions, tokens, dollars, wall time and one task-specific count such as SQL queries or files opened).
+Between steps the system may update any state it controls.
+The verifier runs as root after the agent finishes; for non-verifiable tasks its score never returns to the agent.
+
+\subsection{Admission criteria}
+\label{sec:admission}
+A task enters the benchmark when every item of the repository checklist holds; we group them as follows.
+\begin{enumerate}
+\item \textbf{One learning object.} Jobs share one world and are related but not copies; earlier jobs reveal structure that later jobs can reuse.
+\item \textbf{Headroom and horizon.} The first jobs are not already easy, and there are enough jobs for a curve.
+\item \textbf{Holdout and retest.} A tail of new jobs in the same world tests transfer; a later check retests an earlier skill, or one small environment change tests repair.
+\item \textbf{Honest order.} Tasks are labelled \texttt{ordered} or \texttt{unordered}; in ordered tasks later jobs must not be easier only because they come later. Tasks are labelled \texttt{fixed} or \texttt{drift}, so that a world change is not read as learning.
+\item \textbf{First-attempt scoring.} The first scored attempt fixes the reward, so repeated grading cannot replace learning.
+\item \textbf{Hidden solution.} Gold answers, hidden state and the oracle stay out of the agent's view.
+\item \textbf{Baseline keeps nothing.} Neither the instruction nor the environment leaves notes, session logs or traces for the next baseline step (\cref{sec:isolation}).
+\end{enumerate}
+
+\subsection{Tasks}
+\Cref{tab:tasks} lists the ten runnable tasks.
+In \emph{verifiable} tasks the agent can check its work during a job: a reviewer rejects a report, an interpreter reports an error, an opponent responds.
+These tasks cap grader calls so that search cannot replace learning.
+In \emph{non-verifiable} tasks the agent gets no verdict; it can only inspect the world, so learning shows as stable quality at falling cost.
+Four tasks wrap existing datasets: \task{Database Analytics} uses the Formula 1 database from BIRD \citep{li2023bird}, \task{Web Exploration} the WebArena Shopping site \citep{zhou2023webarena} with WebArena-Verified grading, \task{$\tau^2$ Telecom} the pinned $\tau^2$-Bench Telecom domain and native evaluator \citep{barres2025tau2}, and \task{Corpus} the Confluence questions of EnterpriseRAG-Bench.
+\Cref{app:tasks} describes each task.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{The ten runnable tasks.} V: verifiable (feedback during the job); N: non-verifiable. Labels: f/d = fixed/drift world; o/u = ordered/unordered jobs. Cost is the task-specific cost metric reported with reward.}
+\label{tab:tasks}
+\begin{tabularx}{\textwidth}{llcrYl}
+\toprule
+Task & Type & Labels & Jobs & Learning object & Cost metric \\
+\midrule
+Tally & V & d, o & 12 & Remaining card counts in one shuffled deck & tool calls \\
+Poker & V & d, o & 100 & One opponent's fixed betting leak & poker actions \\
+Affinity Arena & V & f, o & 20 & A hidden $\,$type chart across 3-on-3 battles & regret, actions \\
+Report Check & V & f, o & 26 & An unpublished house style guide & submissions \\
+Programming Language & V & f, o & 20 & One generated language & local runs \\
+\midrule
+Corpus & N & f, u & 64 & Map of a frozen company wiki & files opened \\
+Codebase Q\&A & N & f, u & 48 & Structure of a frozen Flask repository & files opened \\
+Database Analytics & N & f, u & 174 & Formula 1 schema and query patterns & SQL queries \\
+Web Exploration & N & f, u & 187 & Structure of one WebArena shop & pages visited \\
+$\tau^2$ Telecom & N & f, o & 30 & Telecom fault diagnosis procedures & tool calls \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Environment and verifier design}
+\label{sec:env}
+Every task runs the agent as an unprivileged user.
+Hidden state lives in root-only directories under \texttt{/opt}; the agent reaches the world through a narrow command-line tool, for example \texttt{report submit} or \texttt{language-lab run}, that runs with fixed arguments through \texttt{sudo}.
+The verifier runs as root after the agent, writes \texttt{reward.json} with the reward and cost metrics, and freezes the result so that a later edit or a second verification cannot change it.
+Each step has its own verifier script, generated with the step, that names the job it grades; the verifier never takes the job index from a file the agent can write (\cref{sec:validation}).
+LLM-judged tasks take the judge model from a flag and write reward 0 without calling the judge when no answer exists.
+
+\subsection{Systems and the isolation contract}
+\label{sec:isolation}
+A system is a row in \texttt{systems.toml}: a Harbor agent and its flags.
+The official comparison is \emph{baseline} against a candidate on the same task, model and step order.
+Both reference systems use the \texttt{pi} agent harness.
+\begin{description}
+\item[baseline] starts every step with a fresh chat. Before each step it deletes every file the agent user wrote under \texttt{/app}, \texttt{/home/agent}, \texttt{/tmp} and \texttt{/var/tmp} since the agent was installed, and every empty directory it created. Root-owned task state and the files of the current step stay.
+\item[icl] (in-context learning) is the same agent and reset, with the chat resumed across steps.
+\end{description}
+A fresh chat alone is not a stateless reference.
+Harbor keeps the container filesystem across the steps of a trial, so without the reset a baseline agent can write notes in one step and read them in the next.
+The reset uses a root-owned marker written at the end of each step: a file owned by the agent and not newer than the marker came from an earlier step.
+The \emph{probe} system checks the contract without a model: each step it writes marker files in every writable root and fails the trial if a marker from an earlier step is still present.
+Any filesystem state that the agent can write but the reset misses, and any environment state that the task exposes to later steps, fails the probe or is caught by the audit in \cref{sec:validation}.

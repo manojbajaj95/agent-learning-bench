@@ -42,7 +42,7 @@ def generated_files(seed: int = 1, visibility: str = "hidden") -> dict[str, str]
     instruction = (ROOT / "instruction.md").read_text()
     toml = f'''schema_version = "1.4"
 multi_step_reward_strategy = "mean"
-artifacts = ["/app/view.txt", "/app/notes.md", "/app/workspace", "/app/sessions"]
+artifacts = ["/app/view.txt", "/app/workspace", "/app/sessions"]
 
 [task]
 name = "agent-learning-bench/programming-language"

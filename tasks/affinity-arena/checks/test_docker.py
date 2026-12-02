@@ -56,7 +56,7 @@ def test_host_log_collection_preserves_resume_access(container):
         "for q in Path('/logs/agent').rglob('*')]; "
         "(p/'private-link').symlink_to('/opt/affinity-arena/trial.json'); "
         "(p/'private-dir').symlink_to('/opt/affinity-arena'); "
-        "os.link('/app/notes.md', p/'hard-link'); "
+        "os.link('/app/affinity-chart.json', p/'hard-link'); "
         "os.mkfifo(p/'fifo')",
         user="root",
     )
@@ -96,7 +96,7 @@ def test_host_log_collection_preserves_resume_access(container):
         "assert (s.st_uid, s.st_gid, s.st_mode & 0o777) == (1000, 2000, 0o660); "
         "assert Path('/opt/affinity-arena').stat().st_mode & 0o777 == 0o700; "
         "assert Path('/opt/affinity-arena/trial.json').stat().st_gid == 0; "
-        "assert Path('/app/notes.md').stat().st_mode & 0o777 == 0o644; "
+        "assert Path('/app/affinity-chart.json').stat().st_mode & 0o777 == 0o644; "
         "assert Path('/logs/verifier').stat().st_mode & 0o777 == 0o700",
         user="root",
     )
@@ -155,7 +155,9 @@ def test_security_and_oracle_game(container):
     assert execute(container, *admin, "settle", "1", user="root").returncode == 0
     again = json.loads(execute(container, "cat", "/logs/verifier/reward.json", user="root").stdout)
     assert again == metrics
-    trace = execute(container, "cat", "/app/battles/battle-01.jsonl")
+    # Settling battle 1 opens battle 2, which leaves only its own public log.
+    assert execute(container, "ls", "/app/battles").stdout.split() == ["battle-02.jsonl"]
+    trace = execute(container, "cat", "/app/battles/battle-02.jsonl")
     assert trace.returncode == 0
     assert '"chart"' not in trace.stdout and "oracle_value" not in trace.stdout
     assert execute(container, *admin, "start", "2", user="root").returncode == 0

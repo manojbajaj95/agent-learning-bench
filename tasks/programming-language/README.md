@@ -16,11 +16,11 @@ Verifiable. `language-lab compile` and `language-lab run` return syntax errors, 
 - Image: `ubuntu:24.04` with Python 3.12. No extra packages.
 - The interpreter cannot import modules, call host code, or read files.
 - Hidden language and tests stay outside the agent workspace.
-- Notes and code: `/app/notes.md` and `/app/workspace/`
-- Public traces: `/app/problems/`
+- Scratch code: `/app/workspace/`
+- Public trace of the current problem: `/app/problems/`
 - Commands: `language-lab status`, `compile`, `run`, `submit`
 
-Files in `/app` persist across the twenty problems. A new trial starts a new container and an empty workspace. The same task directory repeats the same language.
+Under baseline and ICL, files the agent writes are deleted before the next step; root-owned task state stays. A new trial starts a new container and an empty workspace. The same task directory repeats the same language.
 
 ## Step design
 
@@ -67,7 +67,7 @@ The sections below keep the language rules, the full metric table, and the gener
 
 ```text
 new container, one generated language
-    problem 1 -> notes, code, helpers -> problem 2 -> ... -> problem 20
+    problem 1 -> problem 2 -> ... -> problem 20
 ```
 
 The token mapping, arithmetic, tape, input/output behavior, loop behavior,
@@ -77,13 +77,12 @@ and expected outputs change. Each compile/run/submission receives source in
 the unfamiliar language. Every execution, including each hidden test, begins
 with fresh zeroed cells and fresh input/output buffers.
 
-Agent files persist in `/app/notes.md` and `/app/workspace/`. Public command
-traces persist in `/app/problems/`. Host-language helpers and generators are
+Baseline and ICL delete the files the agent wrote before each new problem.
+The public command trace in `/app/problems/` holds only the current problem. Host-language helpers and generators are
 allowed; only the generated target-language source executes during grading.
 The interpreter cannot call host code, import modules, or read files.
 
-Independent Harbor trials use new containers with empty notes, workspace,
-and sessions. Repeating a trial from the same task directory repeats the same
+Independent Harbor trials use new containers with an empty workspace. Repeating a trial from the same task directory repeats the same
 language and problem sequence. Generate another seed to change the language.
 Harbor's own job/trial identifiers do not select this task's language seed.
 
@@ -416,7 +415,7 @@ The agent runs as an unprivileged user. The language, test bank, interpreter,
 and authoritative state live under root-only `/opt/programming-language`.
 The narrow sudo entrypoint uses isolated Python imports and accepts only public
 commands. Public view/log parent directories cannot be replaced by the agent;
-notes and workspace remain writable. State is locked and atomically written.
+the workspace remains writable. State is locked and atomically written.
 
 Harbor 0.22 runs setup hooks as the agent. The image initializes problem 1;
 each root verifier freezes that problem's result and prepares the next one.

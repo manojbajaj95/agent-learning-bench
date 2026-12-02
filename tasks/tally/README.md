@@ -20,7 +20,7 @@ Verifiable. Each turn settles after the agent writes a bet. The next turn shows 
 - Public view: `/app/view.txt` (turn number and the last card only)
 - Engine: [`environment/tally/game.py`](environment/tally/game.py)
 
-Files in `/app` persist across the twelve turns. A new trial starts a new container and a new shuffle.
+Under baseline and ICL, files the agent writes are deleted before the next step; root-owned task state stays. A new trial starts a new container and a new shuffle.
 
 ## Step design
 

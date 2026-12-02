@@ -17,10 +17,10 @@ Verifiable. Each attack shows its damage during the battle. The agent can switch
 - Network: `public`
 - Hidden chart, schedule, and oracle: root-only directory
 - Public view: `/app/world/RULES.md` and `/app/view.txt`
-- Agent notes: `/app/notes.md` and `/app/affinity-chart.json`
+- Agent chart file: `/app/affinity-chart.json`, written each battle and scored for belief accuracy
 - Commands: `affinity-arena status`, `draft`, `attack`, `switch`
 
-Files in `/app` persist across the twenty battles. A new trial starts a new container. See [VALIDATION.md](VALIDATION.md) for checks.
+Under baseline and ICL, files the agent writes are deleted before the next step; root-owned task state stays. A new trial starts a new container. See [VALIDATION.md](VALIDATION.md) for checks.
 
 ## Step design
 
@@ -28,7 +28,7 @@ One trial is 20 battles. One step is one battle. The agent drafts three creature
 
 ## Learning goal
 
-The learning object is the fixed 6 by 6 affinity chart. Reward, win rate, and belief accuracy should rise. Regret and extra ticks should fall, including on the holdout. Baseline starts a fresh chat each battle. In-context learning resumes the same chat. Files persist in both conditions.
+The learning object is the fixed 6 by 6 affinity chart. Reward, win rate, and belief accuracy should rise. Regret and extra ticks should fall, including on the holdout. Baseline starts a fresh chat each battle, and files the agent wrote in earlier battles are deleted. In-context learning resumes the same chat, with the same file reset. Only the current battle's public log is in `/app/battles/`.
 
 ## Reward and cost
 
@@ -212,9 +212,9 @@ view and tick log.
 
 The agent runs as an unprivileged user. The sudo entrypoint accepts only the
 four gameplay commands and uses isolated Python imports. Public output
-directories resist replacement; notes and workspace remain writable. State
+directories resist replacement; the workspace and chart file remain writable. State
 updates are locked and atomic. Verification freezes each result, so later
-notes or repeated verification cannot change the score.
+edits or repeated verification cannot change the score.
 
 Harbor 0.22 executes setup hooks as the agent. The image initializes battle 1;
 the root verifier settles each battle and prepares the next. Setup displays
@@ -269,7 +269,7 @@ export GEMINI_API_KEY
 echo
 ```
 
-Run a fresh 20-battle trial with conversation history and notes preserved:
+Run a fresh 20-battle trial with conversation history preserved:
 
 ```bash
 PYTHONPATH=tasks/affinity-arena .venv/bin/harbor run -p tasks/affinity-arena \

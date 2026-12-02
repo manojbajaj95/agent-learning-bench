@@ -1,0 +1,70 @@
+\section{Task Validation}
+\label{sec:validation}
+
+A learning benchmark has two ways to fail that a static one does not: a verifier that later steps can influence, and state that survives from one step to the next.
+We therefore validated the tasks one at a time.
+For each task we ran the oracle, which solves each job from the hidden state and checks that a solution exists and is scored correctly, and the no-model probe for three steps; we then read every step's reward file, verifier log, exception and artifacts rather than the trial's mean.
+\Cref{tab:oracle} gives the outcome after the fixes and \cref{tab:defects} the defects found.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Oracle and probe runs, one task at a time, after the fixes.} The oracle is not a learning curve; it checks that each job is solvable and scored as intended. Probe: three steps with no model; pass means no file written in an earlier step survived and no step raised an exception.}
+\label{tab:oracle}
+\begin{tabular}{llc}
+\toprule
+Task & Oracle & Probe \\
+\midrule
+Tally & 12/12 turns run, mean reward 0.50 & pass \\
+Poker & 100/100 hands run, final earnings $+966$ & pass \\
+Affinity Arena & 20/20 battles run, mean reward 0.75 & pass \\
+Report Check & 26/26 reports accepted first, mean 1.00 & pass \\
+Programming Language & 20/20 problems, mean 1.00 & pass \\
+Database Analytics & 20/20 on the first 20 questions & pass \\
+$\tau^2$ Telecom & container and oracle lifecycle checks pass & pass \\
+Codebase Q\&A & not scored (LLM judge) & pass \\
+Corpus & not scored (LLM judge) & pass \\
+Web Exploration & not run (needs the WebArena service) & not run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Tally oracle bets the color with more cards remaining, which scored 0.50 on this deck, so the task leaves room above card counting. The Affinity Arena oracle wins every battle with zero regret but does not write the belief chart that part of the reward scores, which caps it near 0.75.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Defects found by the per-task audit.} All are fixed in the released version. Leak: state an earlier step could pass to a later baseline step.}
+\label{tab:defects}
+\begin{tabularx}{\textwidth}{lYl}
+\toprule
+Class & What went wrong & Tasks \\
+\midrule
+\multicolumn{3}{l}{\emph{Verifier and oracle}} \\
+Retargetable verifier & The job index came from an agent-writable file, so the agent could choose which gold answer it was graded against & Codebase Q\&A, Corpus, Database \\
+Judge without answer & The LLM judge was called when no answer existed, so a provider error replaced a reward of 0 & Codebase Q\&A, Corpus \\
+Stale oracle & 16 of 174 oracle queries no longer matched the corrected gold answers & Database \\
+Missing oracle & No oracle solution, so solvability was unchecked & Tally \\
+Setup as agent user & Step setup deleted a root-owned file, so every step aborted & Poker \\
+Readable hidden state & The agent ran as root and could read the hidden deck & Tally \\
+\midrule
+\multicolumn{3}{l}{\emph{Cross-step leaks}} \\
+Agent files survive & Harbor keeps the filesystem across steps, so a fresh chat could read its own earlier notes & all \\
+Pre-created notes file & The image created \texttt{/app/notes.md} and listed it as an artifact & Affinity, Prog.\ Lang., Report, Web \\
+Session directory & Every image created an empty \texttt{/app/sessions} for a non-official system & all \\
+Earlier public logs & Logs of every earlier battle or problem stayed readable & Affinity, Prog.\ Lang. \\
+Agent-visible ledger & A per-job ledger of past rewards and violations was readable in \texttt{/app} & Report Check \\
+Memory in the instruction & The step instruction told the agent to keep its chart across battles & Affinity \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Verifier tampering.}
+The retargeting defect is the most serious: it lets a policy raise its reward without answering the question it was given.
+After the fix, each step's verifier script passes its own job number, stores it in a root-only file, and deletes the answer if the published job index was changed.
+On \task{Database Analytics} an honest oracle answer scores 1.0 and the same answer with the job index edited scores 0.0.
+
+\paragraph{Leaks.}
+Six of the twelve classes would let a baseline agent carry information across steps.
+Each is invisible in a mean reward and in a single-step test; the probe and the per-step artifact review found them.
+We recommend that new tasks pass the probe and an oracle run before any model run.

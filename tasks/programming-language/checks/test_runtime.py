@@ -195,7 +195,7 @@ def test_full_trial_memory_persistence_and_independent_reset(runtime_factory):
         )
         assert result["score"] == 1
         assert runtime.settle(index)["reward"] == 1
-    assert len(list((runtime.paths.public / "problems").glob("*.jsonl"))) == 20
+    assert [p.name for p in (runtime.paths.public / "problems").glob("*.jsonl")] == ["problem-20.jsonl"]
     with pytest.raises(ValueError):
         runtime.start(21)
     fresh = runtime_factory("independent", seed=2)

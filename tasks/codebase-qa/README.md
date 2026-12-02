@@ -19,7 +19,7 @@ Non-verifiable. The judge scores the answer after the step. That score does not 
 - Verifier timeout: 180 seconds. The judge uses `--judge-model` (default: `--model`) and that provider's key.
 - Harbor steps and `task.toml` are in git
 
-The repository does not change between questions. Notes in `/app` persist across the trial. A new trial starts a new container.
+The repository does not change between questions. Under baseline and ICL, files the agent writes are deleted before the next step; root-owned task state stays. A new trial starts a new container.
 
 ## Step design
 

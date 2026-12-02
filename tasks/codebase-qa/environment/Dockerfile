@@ -19,7 +19,7 @@ RUN chmod 755 /opt/qa/qa.py \
     && chmod 644 /opt/qa/questions.json \
     && chmod -R a+rX /data/repo \
     && chmod -R a-w /data/repo \
-    && mkdir -p /app/sessions \
+    && mkdir -p /app \
     && chown -R agent:agent /app
 
 WORKDIR /app

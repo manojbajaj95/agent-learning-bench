@@ -1,0 +1,28 @@
+\section{Introduction}
+\label{sec:intro}
+
+Deployed agents repeat work.
+An analyst agent answers many questions against one database; a coding agent fixes many issues in one repository; a support agent handles many calls under one policy.
+Each job is new, but the world is not, and a system that learns that world should become more accurate, cheaper, or both.
+Most agent benchmarks cannot see this.
+SWE-bench \citep{jimenez2023swebench}, WebArena \citep{zhou2023webarena}, AgentBench \citep{liu2023agentbench} and Terminal-Bench \citep{merrill2026terminalbench} score each task independently and report a mean; the order of tasks, and anything the agent carries between them, is outside the measurement.
+
+Chollet defines intelligence as skill-acquisition efficiency \citep{chollet2019measure}.
+For agents doing repeated work, the matching question is: \emph{can an agent learn a stable environment and become more accurate, faster, or cheaper over repeated jobs?}
+Answering it needs three things that a static benchmark does not provide.
+First, tasks whose jobs share reusable structure, with enough jobs for a curve.
+Second, a reference system that provably learns nothing between jobs, so that a gain can be attributed to experience.
+Third, per-job measurements of both quality and cost, because a learning system can raise one while the other gets worse.
+
+Agent Learning Bench provides these.
+Each task is one Harbor \citep{harbor} trial: one container, one world, and an ordered list of steps, each step one job.
+A system is scored against \emph{baseline}, which starts every step with a fresh chat and no files or traces from earlier steps, on the same model and step order.
+The benchmark does not choose a learning mechanism: a system may keep its context, write notes, retrieve past trajectories, edit its harness or change weights.
+
+Our contributions are:
+\begin{itemize}
+\item Ten runnable tasks across verifiable domains, where the agent gets feedback during a job, and non-verifiable domains, where it does not (\cref{sec:benchmark}).
+\item A baseline contract that is enforced rather than assumed: a reset that deletes every file the agent wrote before the next step, and a no-model probe that fails a trial when an earlier step's files survive (\cref{sec:isolation}).
+\item A per-task audit, run one task at a time with an oracle and the probe, that found 12 classes of defect, among them verifiers that the agent could retarget and environments that leaked state to the next baseline step (\cref{sec:validation}).
+\item A metric suite of per-job curves and a pilot showing why it matters: on the 174-job SQL task, keeping the chat cut queries per job by 77\% but more than doubled API cost (\cref{sec:results}).
+\end{itemize}

@@ -8,7 +8,7 @@ from pathlib import Path
 from harbor.agents.installed.pi import Pi
 from harbor.agents.model_connection import ModelConnectionSpec, resolve_model_connection
 from harbor.models.task.task import Task
-from tools.report_runs import summarize_trial as summarize_harbor_trial
+from alb.report import summarize_trial as summarize_harbor_trial
 
 from affinity_agent import PiSessionsAgent
 from analyze import analyze_job, report, summarize_trial
