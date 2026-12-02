@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json, subprocess
 from pathlib import Path
-sql = "SELECT DISTINCT location, lat, lng\nFROM circuits\nWHERE country = 'Austria'"
+sql = "SELECT DISTINCT location, lat, lng FROM circuits WHERE country = 'Austria' ORDER BY location ASC"
 raw = subprocess.check_output(['db', 'query', sql], text=True)
 rows = json.loads(raw.splitlines()[0])
 if len(rows) == 1 and len(rows[0]) == 1:
