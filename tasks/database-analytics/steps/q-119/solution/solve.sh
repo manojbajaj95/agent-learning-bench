@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json, subprocess
 from pathlib import Path
-sql = "SELECT code FROM drivers WHERE Nationality = 'American' AND code IS NOT NULL AND TRIM(code) != ''"
+sql = "SELECT code FROM drivers WHERE Nationality = 'American' AND code IS NOT NULL AND TRIM(code) != '' ORDER BY code ASC"
 raw = subprocess.check_output(['db', 'query', sql], text=True)
 rows = json.loads(raw.splitlines()[0])
 if len(rows) == 1 and len(rows[0]) == 1:

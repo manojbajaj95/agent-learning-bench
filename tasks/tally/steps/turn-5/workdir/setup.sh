@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-python3 /opt/tally/game.py shuffle
-python3 /opt/tally/game.py view
+sudo -n /usr/local/libexec/tally-view
 
 rm -- "$0"

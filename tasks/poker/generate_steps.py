@@ -78,7 +78,7 @@ workdir = "/app"
         prefix = f"steps/{step}"
         files[f"{prefix}/instruction.md"] = INSTRUCTION
         files[f"{prefix}/workdir/setup.sh"] = (
-            "#!/usr/bin/env bash\nset -euo pipefail\npoker status\nrm -- \"$0\"\n"
+            "#!/usr/bin/env bash\nset -euo pipefail\npoker status\nrm -f -- \"$0\" 2>/dev/null || true\n"
         )
         files[f"{prefix}/tests/test.sh"] = (
             "#!/usr/bin/env bash\nset -euo pipefail\n"
