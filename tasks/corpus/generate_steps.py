@@ -99,8 +99,10 @@ def write_step(index: int, item: dict) -> None:
     (step / "instruction.md").write_text(INSTRUCTION)
     (step / "tests" / "test.sh").write_text(
         "#!/bin/bash\nset -euo pipefail\n"
-        "python3 /opt/corpus/corpus.py write-reference\n"
-        "rewardkit /tests\n"
+        f"python3 /opt/corpus/corpus.py write-reference {index}\n"
+        "if [ -s /app/answer.json ]; then\n    rewardkit /tests\nelse\n"
+        '    echo "no /app/answer.json; reward 0 without calling the judge"\n'
+        "    printf '{\"correctness\": 0.0, \"reward\": 0.0}\\n' > /logs/verifier/reward.json\nfi\n"
         "python3 /opt/corpus/corpus.py costs\n"
     )
     (step / "tests" / "test.sh").chmod(0o755)

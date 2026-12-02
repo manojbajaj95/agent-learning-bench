@@ -14,6 +14,7 @@ QUESTIONS_PATH = Path("/opt/f1/questions.json")
 GOLD_PATH = Path("/opt/f1/gold.json")
 LOG_PATH = Path("/opt/f1/queries.jsonl")
 STEP_PATH = Path("/app/.step.txt")
+VERIFIED_PATH = Path("/opt/f1/verified-step.txt")
 QUESTION_PATH = Path("/app/question.md")
 ANSWER_PATH = Path("/app/answer.json")
 TRAJECTORY_PATH = Path("/logs/agent/trajectory.json")
@@ -191,6 +192,23 @@ def cmd_costs() -> None:
     REWARD_PATH.write_text(json.dumps(rewards) + "\n")
 
 
+def claim_step(expected: str | None = None) -> int:
+    """Record the step under test in a root-only file.
+
+    The step test passes the step number. /app/.step.txt is agent-writable, so if it
+    does not match, the answer is dropped.
+    """
+    published = STEP_PATH.read_text().strip() if STEP_PATH.exists() else ""
+    n = int(expected or published)
+    VERIFIED_PATH.write_text(f"{n}\n")
+    VERIFIED_PATH.chmod(0o600)
+    print(f"verifying step {n}; published step {published or '-'}")
+    if published != str(n) and ANSWER_PATH.exists():
+        print("published step does not match; answer dropped")
+        ANSWER_PATH.unlink()
+    return n
+
+
 def main(argv: list[str]) -> None:
     if not argv:
         raise SystemExit("usage: f1.py query|publish|reset-log|costs ...")
@@ -204,6 +222,8 @@ def main(argv: list[str]) -> None:
         cmd_publish(argv[1])
     elif cmd == "reset-log":
         cmd_reset_log()
+    elif cmd == "claim-step":
+        claim_step(argv[1] if len(argv) > 1 else None)
     elif cmd == "costs":
         cmd_costs()
     else:

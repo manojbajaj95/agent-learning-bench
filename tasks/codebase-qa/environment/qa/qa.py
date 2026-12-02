@@ -12,6 +12,7 @@ QUESTIONS_PATH = Path("/opt/qa/questions.json")
 GOLD_PATH = Path("/opt/qa/gold.json")
 REFERENCE_PATH = Path("/opt/qa/reference.md")
 STEP_PATH = Path("/app/.step.txt")
+VERIFIED_PATH = Path("/opt/qa/verified-step.txt")
 QUESTION_PATH = Path("/app/question.md")
 ANSWER_PATH = Path("/app/answer.json")
 TRAJECTORY_PATH = Path("/logs/agent/trajectory.json")
@@ -32,8 +33,25 @@ def cmd_publish(index: str) -> None:
         ANSWER_PATH.unlink()
 
 
-def cmd_write_reference() -> None:
-    n = int(STEP_PATH.read_text().strip())
+def claim_step(expected: str | None = None) -> int:
+    """Record the step under test in a root-only file.
+
+    The step test passes the step number. /app/.step.txt is agent-writable, so if it
+    does not match, the answer is dropped.
+    """
+    published = STEP_PATH.read_text().strip() if STEP_PATH.exists() else ""
+    n = int(expected or published)
+    VERIFIED_PATH.write_text(f"{n}\n")
+    VERIFIED_PATH.chmod(0o600)
+    print(f"verifying step {n}; published step {published or '-'}")
+    if published != str(n) and ANSWER_PATH.exists():
+        print("published step does not match; answer dropped")
+        ANSWER_PATH.unlink()
+    return n
+
+
+def cmd_write_reference(expected: str | None = None) -> None:
+    n = claim_step(expected)
     gold = json.loads(GOLD_PATH.read_text())[n - 1]
     REFERENCE_PATH.write_text(f"# Gold answer for question {n}\n\n{gold['answer']}\n")
     REFERENCE_PATH.chmod(0o600)
@@ -109,7 +127,7 @@ def main(argv: list[str]) -> None:
             raise SystemExit("usage: qa.py publish <1-based-index>")
         cmd_publish(argv[1])
     elif cmd == "write-reference":
-        cmd_write_reference()
+        cmd_write_reference(argv[1] if len(argv) > 1 else None)
     elif cmd == "costs":
         cmd_costs()
     else:
