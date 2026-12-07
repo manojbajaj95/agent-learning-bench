@@ -165,6 +165,9 @@ def main_rows() -> list[str]:
         ci = mean([r["cost_usd"] / r["n_steps"] for r in icl if r["cost_usd"] is not None])
         cost = "--" if cb is None or ci is None else f"{1000 * cb:.2f} / {1000 * ci:.2f}"
         n = f"{len(base)} / {len(icl)}"
+        steps = min(r["n_steps"] for r in base + icl)
+        if total_steps(task) and steps < total_steps(task):
+            label = f"{label} (first {steps})"
         if base_err or icl_err:
             n += f"$^\\dagger$"
         lines.append(f"{label} & {n} & {fmt(rb)} & {fmt(ri)} & {fmt(gain, True)}{"" if half is None else f" $\\pm$ {fmt(half)}"} & {fmt(hgain, True)} & {cost} \\\\")
