@@ -72,10 +72,20 @@ class PiFreshAgent(Pi):
         context: AgentContext,
     ) -> None:
         await self.exec_as_root(environment, command=wipe_command())
+        await self._own_logs(environment)
         try:
             await self._run_agent(instruction, environment, context)
         finally:
             await self.exec_as_root(environment, command=f"touch {MARKER}")
+
+    async def _own_logs(self, environment: BaseEnvironment) -> None:
+        # Harbor chowns the logs mount to the host user after each step; a
+        # resumed step keeps that dir, so pi could not write its log or session.
+        uid = (await self.exec_as_agent(environment, command="id -u")).stdout
+        uid = (uid or "").strip()
+        if uid.isdigit():
+            logs = shlex.quote(str(self.environment_logs_dir))
+            await self.exec_as_root(environment, command=f"chown -R {uid} {logs} 2>/dev/null; true")
 
     async def _run_agent(
         self,
