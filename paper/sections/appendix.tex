@@ -25,7 +25,13 @@ alb run <task> --system icl      -m <provider/model>
 alb report <job>                          # curves for one job
 \end{verbatim}
 \texttt{-{}-judge-model} and \texttt{-{}-user-model} set the judge and the $\tau^2$ customer model; both default to \texttt{-{}-model}.
-The default model is \texttt{openrouter/openai/gpt-5.6-luna}. The runs in this draft used Harbor 0.27.0 and Docker 29.9.2. \Cref{tab:oracle} is generated from the job directories by \texttt{paper/scripts/make\_tables.py}.
+The model runs in \cref{sec:results} used these models, with job names \texttt{luna-<task>-<system>[-t<n>]}:
+\begin{itemize}
+\item agent: \texttt{-m openai/gpt-6-luna} on every task;
+\item judge: \texttt{-{}-judge-model openai/gpt-6.2-sol} on Codebase Q\&A and Corpus;
+\item simulated customer: \texttt{-{}-user-model openai/gpt-4.1} on $\tau^2$ Telecom.
+\end{itemize}
+They used Harbor 0.27.0 and Docker 29.9.2. \Cref{tab:oracle,tab:main} are generated from the job directories by \texttt{paper/scripts/make\_tables.py} and \cref{fig:curves} by \texttt{paper/scripts/make\_figures.py}.
 
 \section{Example step}
 \label{app:example}
