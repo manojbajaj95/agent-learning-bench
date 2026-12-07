@@ -96,9 +96,12 @@ def write_step(task: dict, steps_dir: Path) -> str:
     (step / "workdir" / "setup.sh").write_text(
         "#!/usr/bin/env bash\n"
         "set -euo pipefail\n"
-        f"python3 /opt/webarena/runtime.py prepare {task_id} "
-        "> /logs/agent/prepare.log 2>&1 || {\n"
-        "  cat /logs/agent/prepare.log\n"
+        "# a resumed (icl) step keeps the last step's /logs/agent, which Harbor\n"
+        "# hands back to the host user, so the log may not be writable here\n"
+        "log=/logs/agent/prepare.log\n"
+        ': >> "$log" 2>/dev/null || log=/tmp/webarena-prepare.log\n'
+        f'python3 /opt/webarena/runtime.py prepare {task_id} > "$log" 2>&1 || {{\n'
+        '  cat "$log"\n'
         "  exit 1\n"
         "}\n"
         "rm -- \"$0\"\n"
