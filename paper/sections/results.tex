@@ -48,15 +48,17 @@ A trial counts only if every job finished with a verifier reward and no exceptio
 \end{figure}
 
 \paragraph{Where the chat helps.}
-On the four tasks whose later jobs reuse a fixed rule set, icl beats the baseline in every trial.
+On the three tasks whose later jobs reuse a fixed hidden rule set (Affinity Arena, Report Check, Programming Language), icl beats the baseline in every trial.
 In Affinity Arena the chart the icl agent writes rises from 0.19 to about 0.80 accuracy within ten battles, while the baseline's stays near 0.2 because each battle starts from nothing (\cref{fig:curves}).
 Report Check and Programming Language show the same shape: the two systems match on early jobs and separate once the hidden rules matter, which is why their holdout gains exceed their overall gains.
 On Tally the gain is positive in two of three trials but within noise; the 12-turn horizon and shuffle variance leave little to learn.
 Poker's icl agent won more chips in two of three trials, but the 95\% interval spans zero.
 
 \paragraph{Where it does not.}
-On the two judged question-answering tasks icl gives no gain: the baseline already answers Codebase Q\&A at 0.93, and on Corpus icl is slightly lower.
-These questions share a repository or document set but not answers, so a model that can search fresh each job gains little from the old chat. RESTPLACEHOLDER
+On the two judged question-answering tasks icl gives no gain: the baseline already answers Codebase Q\&A at 0.94 over three trials, and on Corpus icl is slightly lower.
+These questions share a repository or document set but not answers, so a model that searches fresh each job gains little from the old chat.
+On Database Analytics both systems answer the same 118 of 174 questions, but icl issues 1.2 SQL queries per job against the baseline's 3.0, a 59\% cut, at $3.5\times$ the cost: the schema is learned, and correctness is limited by question semantics the schema does not settle, as in the pilot.
+On $\tau^2$ Telecom icl solves more training calls (0.90 against 0.71) but fewer holdout calls (0.44 against 0.56), whose fault combinations it has not seen; what it keeps from the chat does not transfer.
 
 \paragraph{Cost.}
 Resumed chats grow with every job: icl's input tokens per job are $3\times$ the baseline's on Tally, $25\times$ on Poker and Affinity Arena, and $17\times$ on Codebase Q\&A.

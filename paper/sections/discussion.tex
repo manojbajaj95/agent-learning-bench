@@ -13,5 +13,5 @@
 Agent Learning Bench scores whether earlier jobs improve later ones.
 It pairs ten multi-job tasks with an enforced stateless baseline and per-job curves for quality and cost.
 Running each task one at a time found twenty classes of defect, six of them leaks across steps that a mean score would not show and four visible only in model runs; after the fixes, every task with an oracle passes it and every task passes the no-model probe.
-The pilot shows the reason for the curves: a system can learn the world and still become too expensive to use.
+The first model runs show the reason for the curves: in-context learning raises reward only where later jobs reuse a hidden rule set, and elsewhere it can learn the world, as on the SQL task, without answering more questions and at several times the cost.
 Code and tasks are at \url{https://github.com/manojbajaj95/agent-learning-bench}.
