@@ -280,7 +280,10 @@ def trajectory_metrics(path: Path | None = None) -> dict[str, float]:
             return sum(count(item) for item in value)
         return 0
 
-    return {"agent_browser_commands": float(count(json.loads(path.read_text())))}
+    data = json.loads(path.read_text())
+    # a resumed (icl) trajectory repeats earlier jobs as copied context
+    steps = [s for s in data.get("steps") or [] if not s.get("is_copied_context")]
+    return {"agent_browser_commands": float(count(steps))}
 
 
 def collect_metrics() -> dict[str, float]:
