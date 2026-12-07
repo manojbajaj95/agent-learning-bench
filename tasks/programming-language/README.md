@@ -348,13 +348,15 @@ model provider's credentials through your shell; substitute its provider/model
 identifier below. Use distinct job names for independent runs.
 
 ```bash
-# Baseline: fresh conversation per problem, persistent files, ordered tools.
+# Legacy runner. Prefer `alb run programming-language --system baseline|icl -m PROVIDER/MODEL`,
+# which also deletes agent-written files between problems.
+# Baseline: fresh conversation per problem, ordered tools.
 PYTHONPATH=tasks/programming-language .venv/bin/harbor run \
   -p tasks/programming-language -a language_agent.agent:SequentialPi -m PROVIDER/MODEL \
   --ak version=0.85.1 \
   --job-name language-baseline --jobs-dir jobs -n 1 --max-retries 0
 
-# In-context: resume the conversation across problems, with persistent files.
+# In-context: resume the conversation across problems.
 PYTHONPATH=tasks/programming-language .venv/bin/harbor run \
   -p tasks/programming-language -a language_agent.agent:SequentialPi -m PROVIDER/MODEL \
   --ak version=0.85.1 \
@@ -478,8 +480,8 @@ tests equally and does not balance branches.
 Real-agent pilots showed reusable loop/branch helpers, but runner interruptions
 prevented a clean transfer evaluation. Sustained learning and a causal memory
 benefit remain unverified. Run matched memory and information conditions on the
-same seeded problems; fresh chats with persistent files are not a no-memory
-control. A fresh-sandbox per-problem runner remains future work.
+same seeded problems; the `baseline` system deletes agent-written files between problems, so it is
+the no-memory control. A fresh-sandbox per-problem runner remains future work.
 
 The curriculum is not calibrated to comparable difficulty across phases.
 Print-twice can require copying and loops when output clears a cell; earlier

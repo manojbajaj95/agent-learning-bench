@@ -39,7 +39,7 @@ There is no holdout roster. Later hands are the transfer check: the same opponen
 
 ## Learning goal
 
-The learning object is the opponent's fixed leak: extra weight on call, and a penalty on check. Earnings should rise as the agent stops paying off that pattern. Baseline starts a fresh chat each hand. In-context learning resumes the same chat. Files in `/app` persist in both conditions.
+The learning object is the opponent's fixed leak: extra weight on call, and a penalty on check. Earnings should rise as the agent stops paying off that pattern. Baseline starts a fresh chat each hand, and files the agent wrote are deleted before the next hand. In-context learning resumes the same chat, with the same file reset. Only the chip stacks carry over, in root-owned engine state.
 
 ## Reward and cost
 

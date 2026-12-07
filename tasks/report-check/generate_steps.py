@@ -45,7 +45,7 @@ report submit
 
 TASK_HEAD = """\
 schema_version = "1.4"
-artifacts = ["/app/report.md", "/app/brief.md", "/app/sessions"]
+artifacts = ["/app/report.md", "/app/brief.md"]
 multi_step_reward_strategy = "mean"
 
 [task]

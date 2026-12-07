@@ -161,16 +161,16 @@ over to the holdout roster.
 
 All conditions use the same model, chart, and battle schedule:
 
-| Condition | Conversation state | Persistent files |
+| `alb` system | Conversation state | Agent-written files |
 |---|---|---|
-| Baseline | Fresh conversation per battle | Yes |
-| No memory | Fresh conversation and sandbox per battle | No |
-| Pi sessions | Fresh conversation with prior session logs | Yes |
-| In-context | Resumed trajectory | Yes |
+| `baseline` | Fresh conversation per battle | Deleted before each battle |
+| `icl` | Resumed trajectory | Deleted before each battle |
+| `sessions` | Fresh conversation with prior session logs | Session logs only |
 
+Run them with `alb run affinity-arena --system baseline|icl -m PROVIDER/MODEL`.
 An oracle run must win all 20 battles before the task is considered valid.
-The file-memory baseline can learn through files and public battle logs. The
-no-memory agent can learn within a battle, but nothing carries into the next.
+The baseline can learn only within a battle. The older `run_no_memory.py`
+runner below gives the same no-memory control with a fresh sandbox per battle.
 Neither is the offline scripted memoryless policy.
 
 ## Validation and reproducibility
