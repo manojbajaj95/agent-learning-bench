@@ -58,6 +58,7 @@ Poker's icl agent won more chips in two of three trials, but the 95\% interval s
 On the two judged question-answering tasks icl gives no gain: the baseline already answers Codebase Q\&A at 0.94 over three trials, and on Corpus icl is lower overall (0.70 against 0.76, three trials).
 These questions share a repository or document set but not answers, so a model that searches fresh each job gains little from the old chat.
 On Database Analytics both systems answer 118 to 120 of 174 questions in two trials, but icl issues 1.2 SQL queries per job against the baseline's 2.9, a 59\% cut, at $3.5\times$ the cost: the schema is learned, and correctness is limited by question semantics the schema does not settle, as in the pilot.
+On the first 60 Web Exploration jobs icl scores 0.27 against 0.28 with a third fewer browser commands per job (4.2 against 6.2) at $2.7\times$ the cost: it learns the sites' layout but not what each new question asks.
 On $\tau^2$ Telecom icl solves more training calls in both trials (0.92 against 0.69), but on holdout calls, whose fault combinations it has not seen, it wins one trial and loses the other (0.44 and 0.78 against 0.56 and 0.44); two trials cannot tell whether what it keeps transfers.
 
 \paragraph{Cost.}
