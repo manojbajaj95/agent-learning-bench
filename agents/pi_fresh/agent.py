@@ -13,6 +13,8 @@ STATE_DIR = "/var/lib/alb-fresh"
 MARKER = f"{STATE_DIR}/step-end"
 START = f"{STATE_DIR}/installed"
 IMAGE_DIRS = f"{STATE_DIR}/image-dirs"
+IMAGE_COPY = f"{STATE_DIR}/image"
+RESTORE_ROOT = "/app"
 WIPE_ROOTS = ("/app", "/home/agent", "/tmp", "/var/tmp")
 
 
@@ -22,6 +24,8 @@ def wipe_command(uid: int | str = "agent") -> str:
     ctime is set by the kernel, so the agent cannot backdate a file. Files
     from the image and agent install are older than START; files from the
     next step's workdir upload and setup.sh are newer than MARKER. Both stay.
+    An image file under /app that the agent changed is put back as the image
+    had it, since the agent may not be able to recreate it (a root-owned dir).
     """
     roots = " ".join(shlex.quote(r) for r in WIPE_ROOTS)
     user = shlex.quote(str(uid))
@@ -31,7 +35,7 @@ def wipe_command(uid: int | str = "agent") -> str:
         f"dirs=$(find \"$r\" -xdev -mindepth 1 -depth -type d -user {user} -cnewer {START} ! -cnewer {MARKER} 2>/dev/null | grep -vxF -f {IMAGE_DIRS}); "
         f"find \"$r\" -xdev -mindepth 1 -user {user} ! -type d -cnewer {START} ! -cnewer {MARKER} -delete 2>/dev/null; "
         "[ -n \"$dirs\" ] && printf '%s\\n' \"$dirs\" | xargs -r -d '\\n' rmdir 2>/dev/null; "
-        "done; true"
+        f"done; [ -d {IMAGE_COPY}{RESTORE_ROOT} ] && cp -an {IMAGE_COPY}{RESTORE_ROOT}/. {RESTORE_ROOT}/; true"
     )
 
 
@@ -58,8 +62,10 @@ class PiFreshAgent(Pi):
         await self.exec_as_root(
             environment,
             command=(
-                f"mkdir -p {STATE_DIR} && chmod 700 {STATE_DIR} && "
+                f"mkdir -p {IMAGE_COPY} && chmod 700 {STATE_DIR} && "
                 f"find {roots} -xdev -type d 2>/dev/null > {IMAGE_DIRS}; "
+                f"[ -f {START} ] || (cd / && find {RESTORE_ROOT[1:]} -xdev -user agent ! -type d "
+                f"-exec cp -a --parents {{}} {IMAGE_COPY}/ \\; 2>/dev/null); "
                 f"[ -f {START} ] || touch {START}; true"
             ),
         )

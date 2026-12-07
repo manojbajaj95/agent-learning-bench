@@ -20,7 +20,7 @@ DATASET = DATA / "webarena-verified.json"
 INSTRUCTION = (ROOT / "instruction.md").read_text()
 TASK_TOML_HEAD = """\
 schema_version = "1.4"
-artifacts = ["/app/agent_response.json", "/app/task.json", "/logs/agent/network.har"]
+artifacts = ["/app/agent_response.json", "/app/task.json"]
 multi_step_reward_strategy = "mean"
 
 [task]

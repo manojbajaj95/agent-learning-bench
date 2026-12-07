@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -324,6 +325,11 @@ def evaluate(
     response_path: Path | None = None,
 ) -> dict[str, float]:
     response_path = response_path or RESPONSE_PATH
+    if HAR_PATH.is_file():
+        # Harbor collects artifacts before the verifier stops capture, so the
+        # trace is kept with the verifier logs instead.
+        REWARD_PATH.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(HAR_PATH, REWARD_PATH.parent / HAR_PATH.name)
     if not response_path.is_file() or not HAR_PATH.is_file():
         if metrics is None:
             try:
