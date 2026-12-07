@@ -1,7 +1,7 @@
 \section{Limitations}
 \label{sec:limits}
 
-\textbf{One model, few trials.} \Cref{tab:main} uses one agent model, three trials on most tasks and one on the slowest, and agent cost excludes judge and simulated-user calls. Gains whose interval includes zero are not claims; other models may rank the tasks differently.
+\textbf{One model, few trials.} \Cref{tab:main} uses one agent model, three trials on most tasks and one or two on the slowest, and agent cost excludes judge and simulated-user calls. Gains whose interval includes zero are not claims; other models may rank the tasks differently.
 \textbf{Reset scope.} The reset removes files the agent user owns under four writable roots. A task that gives the agent another writable path, or a root-owned service that remembers agent input, must be covered by its own design; the probe checks only the four roots, and the audit covered the ten tasks here.
 \textbf{Judges.} Two tasks use an LLM judge, whose variance and model choice affect reward.
 \textbf{Oracle coverage.} Codebase Q\&A, Corpus, $\tau^2$ Telecom and Web Exploration have no no-model oracle, so their solvability rests on the source datasets and on the probe, which checks wiring but not grading.

@@ -55,16 +55,16 @@ On Tally the gain is positive in two of three trials but within noise; the 12-tu
 Poker's icl agent won more chips in two of three trials, but the 95\% interval spans zero.
 
 \paragraph{Where it does not.}
-On the two judged question-answering tasks icl gives no gain: the baseline already answers Codebase Q\&A at 0.94 over three trials, and on Corpus icl is slightly lower.
+On the two judged question-answering tasks icl gives no gain: the baseline already answers Codebase Q\&A at 0.94 over three trials, and on Corpus icl is lower overall (0.70 against 0.76, three trials).
 These questions share a repository or document set but not answers, so a model that searches fresh each job gains little from the old chat.
-On Database Analytics both systems answer the same 118 of 174 questions, but icl issues 1.2 SQL queries per job against the baseline's 3.0, a 59\% cut, at $3.5\times$ the cost: the schema is learned, and correctness is limited by question semantics the schema does not settle, as in the pilot.
-On $\tau^2$ Telecom icl solves more training calls (0.90 against 0.71) but fewer holdout calls (0.44 against 0.56), whose fault combinations it has not seen; what it keeps from the chat does not transfer.
+On Database Analytics both systems answer 118 to 120 of 174 questions in two trials, but icl issues 1.2 SQL queries per job against the baseline's 2.9, a 59\% cut, at $3.5\times$ the cost: the schema is learned, and correctness is limited by question semantics the schema does not settle, as in the pilot.
+On $\tau^2$ Telecom icl solves more training calls in both trials (0.92 against 0.69), but on holdout calls, whose fault combinations it has not seen, it wins one trial and loses the other (0.44 and 0.78 against 0.56 and 0.44); two trials cannot tell whether what it keeps transfers.
 
 \paragraph{Cost.}
 Resumed chats grow with every job: icl's input tokens per job are $3\times$ the baseline's on Tally, $25\times$ on Poker and Affinity Arena, and $17\times$ on Codebase Q\&A.
-Prompt caching hides most of this in dollars; icl's cost per job is at most $5\times$ the baseline's, and on Programming Language it is lower because the baseline spends more tool calls rediscovering the language every job.
-Cost and reward have to be read together: on Codebase Q\&A icl pays $3.8\times$ for no gain.
+Prompt caching hides most of this in dollars; icl's cost per job is at most about $5\times$ the baseline's, and on Programming Language it is lower because the baseline spends more tool calls rediscovering the language every job.
+Cost and reward have to be read together: on Codebase Q\&A icl pays $3.2\times$ for no gain.
 
 \paragraph{Caveats.}
-These are one model, three trials on most tasks and one on the slow ones; the intervals in \cref{tab:main} are wide and we do not claim significance where they include zero.
+These are one model, three trials on most tasks, two on Database Analytics and $\tau^2$ Telecom, and one on the first 60 Web Exploration jobs; the intervals in \cref{tab:main} are wide and we do not claim significance where they include zero.
 icl is a single, simple learning mechanism, so the table measures what the tasks can reveal, not an upper bound on learning.
