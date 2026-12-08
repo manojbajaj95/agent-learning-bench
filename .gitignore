@@ -21,3 +21,4 @@ tasks/tau2-telecom/environment/manifest.json
 tasks/tau2-telecom/steps/
 tasks/tau2-telecom/task.toml
 docs/
+paper/arxiv.tar.gz
