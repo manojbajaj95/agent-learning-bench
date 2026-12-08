@@ -2,7 +2,7 @@
 \label{sec:results}
 
 \subsection{Pilot: in-context learning on Database Analytics}
-\Cref{tab:pilot} reports an earlier pilot \citep{bajaj2026blog} that compared baseline and icl on \task{Database Analytics} with one model, \todo{model id}, and the same question order.
+\Cref{tab:pilot} reports an earlier pilot \citep{bajaj2026blog} that compared baseline and icl on \task{Database Analytics} with one model and the same question order.
 On the first ten jobs icl wins on every axis.
 Over all 174 jobs it still uses 77\% fewer SQL queries per job and answers 9 more questions correctly, but its cost is $2.2\times$ and its wall time $1.9\times$ the baseline's, because the resumed chat grows with every job.
 Per block of ten jobs, icl's API cost rises from about \$0.11 to about \$0.90 while its queries stay near one per job.
