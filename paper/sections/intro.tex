@@ -48,6 +48,6 @@ Our contributions are:
 \begin{itemize}
 \item Ten runnable tasks across verifiable domains, where the agent gets feedback during a job, and non-verifiable domains, where it does not (\cref{sec:benchmark}).
 \item A baseline contract that is enforced rather than assumed: a reset that deletes every file the agent wrote before the next step, and a no-model probe that fails a trial when an earlier step's files survive (\cref{sec:isolation}).
-\item A per-task audit, run one task at a time with an oracle and the probe, that found 16 classes of defect, among them verifiers that the agent could retarget and environments that leaked state to the next baseline step (\cref{sec:validation}).
-\item A metric suite of per-job curves and a pilot showing why it matters: on the 174-job SQL task, keeping the chat cut queries per job by 77\% but more than doubled API cost (\cref{sec:results}).
+\item A per-task audit, run one task at a time with an oracle, the probe and model runs, that found 21 classes of defect, among them verifiers that the agent could retarget and environments that leaked state to the next baseline step (\cref{sec:validation}).
+\item A metric suite of per-job curves for outcome and cost, and baseline and in-context-learning results with one model on all ten tasks (\cref{sec:results}). Keeping the chat helps only where later jobs reuse a hidden rule set, and its cost grows with the chat: on the 174-job SQL task it cuts queries per job by 59\% with no gain in accuracy at $3.5\times$ the API cost.
 \end{itemize}

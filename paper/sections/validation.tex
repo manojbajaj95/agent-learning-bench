@@ -46,6 +46,13 @@ Memory in instruction & The instruction said to keep the chart across battles & 
 \multicolumn{3}{l}{\emph{Runner}} \\
 Partial step set & \texttt{alb prepare} kept a 10-of-64 smoke slice & Corpus \\
 Wrong aggregate & The summary averaged per-hand rewards; the task scores the last hand & Poker \\
+\midrule
+\multicolumn{3}{l}{\emph{Found only by model runs}} \\
+Reset deletes an output slot & The reset deleted the chart file the agent had written; \texttt{/app} is root-owned, so later battles could not recreate it and scored no belief accuracy & Aff. \\
+Resumed logs unwritable & Harbor gives the kept logs directory to the host user, so every resumed icl step failed to write its log & all (icl) \\
+Cost metric counts old jobs & A resumed trajectory repeats earlier jobs, so icl's tool-call and file counts summed every job so far & CQA, Corpus, DB, Web \\
+Trace collected too early & Harbor copies artifacts before the verifier stops HAR capture, so the trace was never saved & Web \\
+Step setup cannot log & A resumed step's setup script runs before the agent reclaims the kept logs directory, so its log redirect failed and the second icl step aborted & Web (icl) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -56,6 +63,7 @@ After the fix, each step's verifier script passes its own job number, stores it 
 On \task{Database Analytics} an honest oracle answer scores 1.0 and the same answer with the job index edited scores 0.0.
 
 \paragraph{Leaks.}
-Six of the sixteen classes would let a baseline agent carry information across steps.
+Six of the twenty-one classes would let a baseline agent carry information across steps.
 Each is invisible in a mean reward and in a single-step test; the probe and the per-step artifact review found them.
-We recommend that new tasks pass the probe and an oracle run before any model run.
+The last five defects passed both the oracle and the probe and appeared only in the first model runs: the probe writes its own files but never one the task expects, and the oracle runs no resumed steps. The probe now also deletes each image file under \texttt{/app} and fails if the reset does not put it back.
+We recommend that new tasks pass the probe and an oracle run, then one short model run per system with its step artifacts read, before any full run.

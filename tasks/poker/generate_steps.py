@@ -42,7 +42,7 @@ def play_oracle_hand(match: Match) -> tuple[Match, list[str]]:
 def generated_files() -> dict[str, str]:
     toml = f"""schema_version = "1.4"
 multi_step_reward_strategy = "final"
-artifacts = ["/app/view.txt", "/app/sessions"]
+artifacts = ["/app/view.txt"]
 
 [task]
 name = "agent-learning-bench/poker"

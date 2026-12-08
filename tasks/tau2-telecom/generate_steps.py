@@ -69,7 +69,7 @@ set -euo pipefail
 
 TASK_HEAD = """\
 schema_version = "1.4"
-artifacts = ["/app/call", "/app/desk", "/app/sessions"]
+artifacts = ["/app/call", "/app/desk"]
 multi_step_reward_strategy = "mean"
 
 [task]

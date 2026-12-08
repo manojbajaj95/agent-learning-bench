@@ -28,27 +28,44 @@ Jobs & System & Correct & SQL queries / job & API cost (\$) & Wall time (min) \\
 \end{table}
 
 \subsection{Main results}
-\todo{Run baseline and icl on every task with the same model and order, at least three trials each, and fill \cref{tab:main} and the per-task curves. The OpenRouter account had no credits when this draft was written, so no model runs were made with the fixed tasks.}
+We ran baseline and icl with \texttt{openai/gpt-6-luna} on every task, in the same job order (\cref{app:repro}).
+\Cref{tab:main} reports trial reward, gain and API cost; \cref{fig:curves} shows per-job curves.
+A trial counts only if every job finished with a verifier reward and no exception; we read each job's verifier output and artifacts, not only Harbor's exit status.
 
 \begin{table}[!ht]
 \centering
 \small
-\caption{\textbf{Baseline and in-context learning on every task.} Trial reward $\bar r$ (\cref{sec:protocol}), gain $G$, holdout gain, and the task's cost metric per job. \todo{fill}}
+\caption{\textbf{Baseline and in-context learning with \texttt{gpt-6-luna}.} Trials are valid baseline / icl trials. $\bar r$ is the mean trial reward (Poker: chips won over 100 hands). $G$ is icl minus baseline, $\pm$ the half-width of a Welch 95\% interval when both systems have at least two trials. Holdout $G$ is the gain on the task's holdout tail. Cost is the agent's API cost per job in thousandths of a dollar; judge and simulated-user calls are excluded. Generated from the job directories by \texttt{paper/scripts/make\_tables.py}.}
 \label{tab:main}
-\begin{tabular}{lrrrrr}
-\toprule
-Task & Baseline $\bar r$ & icl $\bar r$ & $G$ & Holdout $G$ & Cost (base / icl) \\
-\midrule
-Tally & -- & -- & -- & -- & -- \\
-Poker & -- & -- & -- & -- & -- \\
-Affinity Arena & -- & -- & -- & -- & -- \\
-Report Check & -- & -- & -- & -- & -- \\
-Programming Language & -- & -- & -- & -- & -- \\
-Corpus & -- & -- & -- & -- & -- \\
-Codebase Q\&A & -- & -- & -- & -- & -- \\
-Database Analytics & -- & -- & -- & -- & -- \\
-Web Exploration & -- & -- & -- & -- & -- \\
-$\tau^2$ Telecom & -- & -- & -- & -- & -- \\
-\bottomrule
-\end{tabular}
+\input{generated/main_table}
 \end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/curves.pdf}
+\caption{\textbf{Per-job curves, baseline (grey) and icl (blue).} Thin lines are trials, thick lines their mean; the legend gives the trial count. Affinity Arena plots the accuracy of the agent's written chart, the rest plot the job's reward; Poker plots cumulative chips.}
+\label{fig:curves}
+\end{figure}
+
+\paragraph{Where the chat helps.}
+On the three tasks whose later jobs reuse a fixed hidden rule set (Affinity Arena, Report Check, Programming Language), icl beats the baseline in every trial.
+In Affinity Arena the chart the icl agent writes rises from 0.19 to about 0.80 accuracy within ten battles, while the baseline's stays near 0.2 because each battle starts from nothing (\cref{fig:curves}).
+Report Check and Programming Language show the same shape: the two systems match on early jobs and separate once the hidden rules matter, which is why their holdout gains exceed their overall gains.
+On Tally the gain is positive in two of three trials but within noise; the 12-turn horizon and shuffle variance leave little to learn.
+Poker's icl agent won more chips in two of three trials, but the 95\% interval spans zero.
+
+\paragraph{Where it does not.}
+On the two judged question-answering tasks icl gives no gain: the baseline already answers Codebase Q\&A at 0.94 over three trials, and on Corpus icl is lower overall (0.70 against 0.76, three trials).
+These questions share a repository or document set but not answers, so a model that searches fresh each job gains little from the old chat.
+On Database Analytics both systems answer 118 to 120 of 174 questions in two trials, but icl issues 1.2 SQL queries per job against the baseline's 2.9, a 59\% cut, at $3.5\times$ the cost: the schema is learned, and correctness is limited by question semantics the schema does not settle, as in the pilot.
+On the first 60 Web Exploration jobs icl scores 0.27 against 0.28 with a third fewer browser commands per job (4.2 against 6.2) at $2.7\times$ the cost: it learns the sites' layout but not what each new question asks.
+On $\tau^2$ Telecom icl solves more training calls in both trials (0.92 against 0.69), but on holdout calls, whose fault combinations it has not seen, it wins one trial and loses the other (0.44 and 0.78 against 0.56 and 0.44); two trials cannot tell whether what it keeps transfers.
+
+\paragraph{Cost.}
+Resumed chats grow with every job: icl's input tokens per job are $3\times$ the baseline's on Tally, $25\times$ on Poker and Affinity Arena, and $17\times$ on Codebase Q\&A.
+Prompt caching hides most of this in dollars; icl's cost per job is at most about $5\times$ the baseline's, and on Programming Language it is lower because the baseline spends more tool calls rediscovering the language every job.
+Cost and reward have to be read together: on Codebase Q\&A icl pays $3.2\times$ for no gain.
+
+\paragraph{Caveats.}
+These are one model, three trials on most tasks, two on Database Analytics and $\tau^2$ Telecom, and one on the first 60 Web Exploration jobs; the intervals in \cref{tab:main} are wide and we do not claim significance where they include zero.
+icl is a single, simple learning mechanism, so the table measures what the tasks can reveal, not an upper bound on learning.

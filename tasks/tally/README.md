@@ -34,7 +34,7 @@ There is no separate holdout. The deck is small, and the last turns are the tran
 
 ## Learning goal
 
-The learning object is the count of remaining cards. Match rate should rise across the twelve turns. A fresh chat on every turn can still learn if it writes the counts to `/app`. In-context learning keeps the same chat across turns.
+The learning object is the count of remaining cards. Match rate should rise across the twelve turns. The baseline sees only the last card and keeps no files, so it cannot count; in-context learning keeps the same chat across turns and can.
 
 Compare baseline and in-context learning on the same deck order.
 

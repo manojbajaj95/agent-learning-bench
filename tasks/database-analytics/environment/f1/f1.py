@@ -162,7 +162,9 @@ def _trajectory_metrics() -> tuple[int, int]:
     )
     tool_calls = 0
     for step in data.get("steps") or []:
-        tool_calls += len(step.get("tool_calls") or [])
+        # a resumed (icl) trajectory repeats earlier jobs as copied context
+        if not step.get("is_copied_context"):
+            tool_calls += len(step.get("tool_calls") or [])
     if not tool_calls:
         tool_calls = int(final.get("total_steps") or 0)
     return tool_calls, tokens

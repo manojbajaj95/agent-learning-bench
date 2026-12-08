@@ -290,6 +290,10 @@ def test_baseline_resets_agent_files() -> None:
     assert probe["needs_model"] is False
     agent = (ROOT / "agents" / "pi_fresh" / "agent.py").read_text()
     assert "-cnewer {START} ! -cnewer {MARKER}" in agent
+    # a resumed (icl) step must get the logs dir back from the host user
+    assert "await self._own_logs(environment)" in agent
+    # image files under /app (e.g. a root-dir output slot) come back after the wipe
+    assert "cp -an {IMAGE_COPY}{RESTORE_ROOT}/. {RESTORE_ROOT}/" in agent
 
 
 if __name__ == "__main__":
