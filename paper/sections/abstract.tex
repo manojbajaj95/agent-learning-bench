@@ -1,8 +1,8 @@
 \begin{abstract}
-Agent benchmarks score each job on its own, so they cannot tell whether experience on earlier jobs makes later jobs more accurate or cheaper.
-Agent Learning Bench is a benchmark of ten multi-step environments, each a sequence of 12 to 187 related jobs in one shared world, from card games and a hidden type chart to a SQL database, a web shop and telecom support calls.
-It prescribes no learning mechanism: a system is compared with a baseline that starts every job with no chat, no files it wrote and no traces, on the same model and job order, using per-job curves of outcome, cost, sample efficiency, transfer and repair.
-We make that baseline checkable with a file reset between jobs and a no-model probe that fails if anything from an earlier job survives.
-Validating each task one at a time with an oracle, the probe and short model runs found 21 classes of defect, including verifiers the agent could point at another job's gold answer and environments that handed notes or logs to the next baseline job.
-With \texttt{gpt-6-luna}, keeping the chat raised reward by 0.24 to 0.41 in every trial on the three tasks with a hidden rule set, gave no gain on question answering, was mixed on unseen telecom faults, and on the 174-job SQL task left accuracy unchanged while cutting queries per job by 59\% at $3.5\times$ the cost.
+Conventional agent benchmarks score jobs independently, so they do not measure whether experience from earlier jobs improves performance or reduces cost on later jobs.
+Agent Learning Bench comprises ten multi-step environments, each containing a sequence of 12 to 187 related jobs in one shared world, ranging from card games and a hidden type chart to a SQL database, a web shop, and telecom support calls.
+The benchmark prescribes no learning mechanism. It compares a learning system with a baseline that uses the same model and job order but starts every job without retained chat, agent-written files, or traces, and it reports per-job curves of outcome, cost, sample efficiency, transfer, and repair.
+A file reset between jobs and a no-model probe that fails if state from an earlier job survives make this baseline checkable within the stated reset scope.
+Task-by-task validation using available oracles, the probe, and short model runs found 21 classes of defect, including verifiers that the agent could redirect to another job's gold answer and environments that exposed notes or logs to the next baseline job.
+With \texttt{gpt-6-luna}, retaining the chat raised mean trial reward by 0.24 to 0.41 across the three tasks built around a hidden rule set. It did not improve mean reward on question answering and showed mixed transfer to unseen telecom faults. On the 174-job SQL task, mean rewards rounded to the same value, while the original evaluation reported 59\% fewer queries per job at $3.5\times$ the API cost. These observations come from one model and a small number of trials.
 \end{abstract}

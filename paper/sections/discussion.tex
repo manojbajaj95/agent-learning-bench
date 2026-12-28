@@ -1,17 +1,17 @@
 \section{Limitations}
 \label{sec:limits}
 
-\textbf{One model, few trials.} \Cref{tab:main} uses one agent model, three trials on most tasks and one or two on the slowest, and agent cost excludes judge and simulated-user calls. Gains whose interval includes zero are not claims; other models may rank the tasks differently.
-\textbf{Reset scope.} The reset removes files the agent user owns under four writable roots. A task that gives the agent another writable path, or a root-owned service that remembers agent input, must be covered by its own design; the probe checks only the four roots, and the audit covered the ten tasks here.
-\textbf{Judges.} Two tasks use an LLM judge, whose variance and model choice affect reward.
-\textbf{Oracle coverage.} Codebase Q\&A, Corpus, $\tau^2$ Telecom and Web Exploration have no no-model oracle, so their solvability rests on the source datasets and on the probe, which checks wiring but not grading.
-\textbf{Order effects.} Ordered tasks fix one curriculum; a gain may partly reflect that order. Repeated trials over several orders would separate the two for unordered tasks.
-\textbf{Mechanisms.} We evaluate only in-context learning. The benchmark admits notes, retrieval, harness edits and weight updates, but we do not test them here.
-\textbf{Sokoban} is a design only and is not counted.
+\textbf{One model, few trials.} \Cref{tab:main} evaluates one agent model, with three trials on most tasks and one or two on the slowest; reported agent cost excludes judge and simulated-user calls. We make no significance claim for gains whose interval includes zero, and other models may rank the tasks differently.
+\textbf{Reset scope.} The reset removes files owned by the agent user under four writable roots. Any task that provides another writable path, or a root-owned service that retains agent input, requires task-specific protection; the probe checks only the four roots, and the audit covered the ten tasks evaluated here.
+\textbf{Judges.} Two tasks use an LLM judge, so judge variance and model choice affect reward.
+\textbf{Oracle coverage.} Codebase Q\&A, Corpus, $\tau^2$ Telecom and Web Exploration have no oracle, so their solvability rests on the source datasets; the probe checks isolation and wiring, not grading.
+\textbf{Order effects.} Ordered tasks use a fixed curriculum, so an observed gain may partly reflect that order. For unordered tasks, repeated trials over several orders would help separate order effects from system differences.
+\textbf{Mechanisms.} We evaluate only in-context learning. The benchmark admits notes, retrieval, harness edits, and weight updates, but this evaluation does not test them.
+\textbf{Sokoban} remains a design only and is not counted.
 
 \section{Conclusion}
-Agent Learning Bench scores whether earlier jobs improve later ones.
-It pairs ten multi-job tasks with an enforced stateless baseline and per-job curves for quality and cost.
-Running each task one at a time found twenty-one classes of defect, six of them leaks across steps that a mean score would not show and five visible only in model runs; after the fixes, every task with an oracle passes it and every task passes the no-model probe.
-The first model runs show the reason for the curves: in-context learning raises reward only where later jobs reuse a hidden rule set, and elsewhere it can learn the world, as on the SQL task, without answering more questions and at several times the cost.
+Agent Learning Bench asks whether experience from earlier jobs improves performance or reduces cost on later jobs.
+It pairs ten multi-job tasks with a checked reset baseline and per-job curves for reward and cost.
+The reported task-by-task validation found twenty-one classes of defect, including six cross-step leaks that a mean score would not reveal and five defects visible only in model runs; in the reported validation, every task with an available oracle passes it, and every task passes the no-model probe.
+The demonstration is limited to one model and a small number of trials. In these runs, the clearest and most consistent reward gains occurred on the three tasks designed around a fixed hidden rule set. Across the remaining tasks, the reported runs include near-zero or negative overall gains, mixed holdout results, and cases in which a lower task-specific cost coincides with higher API cost, as reported for Database Analytics.
 Code and tasks are at \url{https://github.com/manojbajaj95/agent-learning-bench}.

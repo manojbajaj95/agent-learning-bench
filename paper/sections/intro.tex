@@ -1,17 +1,17 @@
 \section{Introduction}
 \label{sec:intro}
 
-Deployed agents repeat work.
-An analyst agent answers many questions against one database; a coding agent fixes many issues in one repository; a support agent handles many calls under one policy.
-Each job is new, but the world is not, and a system that learns that world should become more accurate, cheaper, or both.
-Most agent benchmarks cannot see this.
-SWE-bench \citep{jimenez2023swebench}, WebArena \citep{zhou2023webarena}, AgentBench \citep{liu2023agentbench} and Terminal-Bench \citep{merrill2026terminalbench} score each task independently and report a mean; the order of tasks, and anything the agent carries between them, is outside the measurement.
+Deployed agents often repeat work in a shared environment.
+An analyst agent answers many questions against one database; a coding agent fixes many issues in one repository; and a support agent handles many calls under one policy.
+Each job is new, but the environment is not, so experience from earlier jobs may make later jobs more accurate, cheaper, or both.
+Most agent benchmarks do not measure this change over time.
+SWE-bench \citep{jimenez2023swebench}, WebArena \citep{zhou2023webarena}, AgentBench \citep{liu2023agentbench} and Terminal-Bench \citep{merrill2026terminalbench} score tasks independently and report a mean; task order and any state carried between tasks lie outside that measurement.
 
 Chollet defines intelligence as skill-acquisition efficiency \citep{chollet2019measure}.
 For agents doing repeated work, the matching question is: \emph{can an agent learn a stable environment and become more accurate, faster, or cheaper over repeated jobs?}
 Answering it needs three things that a static benchmark does not provide.
 First, tasks whose jobs share reusable structure, with enough jobs for a curve.
-Second, a reference system that provably learns nothing between jobs, so that a gain can be attributed to experience.
+Second, a reference system whose retained filesystem state is checked within a stated reset scope, so that the comparison can test whether retained experience is associated with later-job differences.
 Third, per-job measurements of both quality and cost, because a learning system can raise one while the other gets worse.
 
 \begin{figure}[t]
@@ -39,10 +39,10 @@ Third, per-job measurements of both quality and cost, because a learning system 
 \label{fig:protocol}
 \end{figure}
 
-Agent Learning Bench provides these.
-Each task is one Harbor \citep{harbor} trial (\cref{fig:protocol}): one container, one world, and an ordered list of steps, each step one job.
-A system is scored against \emph{baseline}, which starts every step with a fresh chat and no files or traces from earlier steps, on the same model and step order.
-The benchmark does not choose a learning mechanism: a system may keep its context, write notes, retrieve past trajectories, edit its harness or change weights.
+Agent Learning Bench provides these elements.
+Each task is one Harbor \citep{harbor} trial (\cref{fig:protocol}): one container, one world, and an ordered sequence of steps, with each step corresponding to one job.
+A system is compared with \emph{baseline}, which uses the same model and step order but starts every step with a fresh chat and resets agent-written files and traces within the isolation scope.
+The benchmark does not prescribe a learning mechanism: a system may retain context, write notes, retrieve past trajectories, edit its harness, or change weights.
 
 Our contributions are:
 \begin{itemize}

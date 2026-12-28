@@ -2,15 +2,15 @@
 \label{sec:benchmark}
 
 \subsection{Task formulation}
-A task is a world $W$ and an ordered list of jobs $x_1,\dots,x_T$.
-A trial runs one learning system $S$ on one task: Harbor starts one container for $W$ and runs the jobs as consecutive steps.
-At step $j$ the system sees the job instruction and the world, acts, and the verifier writes a reward $r_j^S \in \mathbb{R}$ and a vector of cost metrics $c_j^S$ (tool calls, environment actions, tokens, dollars, wall time and one task-specific count such as SQL queries or files opened).
-Between steps the system may update any state it controls.
-The verifier runs as root after the agent finishes; for non-verifiable tasks its score never returns to the agent.
+A task consists of a world $W$ and an ordered sequence of jobs $x_1,\dots,x_T$.
+A trial runs one learning system $S$ on one task: Harbor starts one container for $W$ and executes the jobs as consecutive steps.
+At step $j$, the system receives the job instruction and access to the world, acts, and then the verifier writes a reward $r_j^S \in \mathbb{R}$ and a vector of cost metrics $c_j^S$ (tool calls, environment actions, tokens, dollars, wall time, and one task-specific count such as SQL queries or files opened).
+Between steps, the system may update any state it controls.
+The verifier runs as root after the agent finishes; on non-verifiable tasks, its score is not returned to the agent.
 
 \subsection{Admission criteria}
 \label{sec:admission}
-A task enters the benchmark when every item of the repository checklist holds; we group them as follows.
+A task enters the benchmark only when every item in the repository checklist holds; we group these admission requirements as follows.
 \begin{enumerate}
 \item \textbf{One learning object.} Jobs share one world and are related but not copies; earlier jobs reveal structure that later jobs can reuse.
 \item \textbf{Headroom and horizon.} The first jobs are not already easy, and there are enough jobs for a curve.
@@ -23,10 +23,10 @@ A task enters the benchmark when every item of the repository checklist holds; w
 
 \subsection{Tasks}
 \Cref{tab:tasks} lists the ten runnable tasks.
-In \emph{verifiable} tasks the agent can check its work during a job: a reviewer rejects a report, an interpreter reports an error, an opponent responds.
-These tasks cap grader calls so that search cannot replace learning.
-In \emph{non-verifiable} tasks the agent gets no verdict; it can only inspect the world, so learning shows as stable quality at falling cost.
-Four tasks wrap existing datasets: \task{Database Analytics} uses the Formula 1 database from BIRD \citep{li2023bird}, \task{Web Exploration} the WebArena Shopping site \citep{zhou2023webarena} with WebArena-Verified grading, \task{$\tau^2$ Telecom} the pinned $\tau^2$-Bench Telecom domain and native evaluator \citep{barres2025tau2}, and \task{Corpus} the Confluence questions of EnterpriseRAG-Bench \citep{sun2026enterpriserag}.
+In \emph{verifiable} tasks, the agent can receive feedback on its work during a job: a reviewer rejects a report, an interpreter reports an error, or an opponent responds.
+These tasks cap grader calls so that search cannot substitute for learning.
+In \emph{non-verifiable} tasks, the agent receives no verdict during the job and can only inspect the world; the verifier may still score its answer after the job, and reuse may appear as stable reward at lower cost.
+Four tasks wrap existing datasets: \task{Database Analytics} uses the Formula 1 database from BIRD \citep{li2023bird}, \task{Web Exploration} uses the WebArena Shopping site \citep{zhou2023webarena} with WebArena-Verified grading, \task{$\tau^2$ Telecom} uses the pinned $\tau^2$-Bench Telecom domain and native evaluator \citep{barres2025tau2}, and \task{Corpus} uses the Confluence questions from EnterpriseRAG-Bench \citep{sun2026enterpriserag}.
 \Cref{app:tasks} describes each task.
 
 \begin{table}[t]
@@ -56,22 +56,22 @@ $\tau^2$ Telecom & N & f, o & 30 & Telecom fault diagnosis procedures & tool cal
 \subsection{Environment and verifier design}
 \label{sec:env}
 Every task runs the agent as an unprivileged user.
-Hidden state lives in root-only directories under \texttt{/opt}; the agent reaches the world through a narrow command-line tool, for example \texttt{report submit} or \texttt{language-lab run}, that runs with fixed arguments through \texttt{sudo}.
-The verifier runs as root after the agent, writes \texttt{reward.json} with the reward and cost metrics, and freezes the result so that a later edit or a second verification cannot change it.
-Each step has its own verifier script, generated with the step, that names the job it grades; the verifier never takes the job index from a file the agent can write (\cref{sec:validation}).
-LLM-judged tasks take the judge model from a flag and write reward 0 without calling the judge when no answer exists.
+Hidden state resides in root-only directories under \texttt{/opt}; the agent accesses the world through a narrow command-line tool, such as \texttt{report submit} or \texttt{language-lab run}, that runs with fixed arguments through \texttt{sudo}.
+After the agent finishes, the verifier runs as root, writes \texttt{reward.json} containing the reward and cost metrics, and freezes the result so that a later edit or second verification cannot change it.
+Each step has its own verifier script, generated with that step, which identifies the job it grades; the verifier never obtains the job index from a file the agent can write (\cref{sec:validation}).
+LLM-judged tasks take the judge model from a flag and assign reward 0 without calling the judge when no answer exists.
 
 \subsection{Systems and the isolation contract}
 \label{sec:isolation}
-A system is a row in \texttt{systems.toml}: a Harbor agent and its flags.
-The official comparison is \emph{baseline} against a candidate on the same task, model and step order.
+A system is defined by a row in \texttt{systems.toml}, which specifies a Harbor agent and its flags.
+The official comparison pairs \emph{baseline} with a candidate system on the same task, model, and step order.
 Both reference systems use the \texttt{pi} agent harness.
 \begin{description}
 \item[baseline] starts every step with a fresh chat. Before each step it deletes every file the agent user wrote under \texttt{/app}, \texttt{/home/agent}, \texttt{/tmp} and \texttt{/var/tmp} since the agent was installed, and every empty directory it created. Root-owned task state and the files of the current step stay.
 \item[icl] (in-context learning) is the same agent and reset, with the chat resumed across steps.
 \end{description}
-A fresh chat alone is not a stateless reference.
-Harbor keeps the container filesystem across the steps of a trial, so without the reset a baseline agent can write notes in one step and read them in the next.
-The reset uses a root-owned marker written at the end of each step: a file owned by the agent and not newer than the marker came from an earlier step.
-The \emph{probe} system checks the contract without a model: each step it writes marker files in every writable root and fails the trial if a marker from an earlier step is still present.
-Any filesystem state that the agent can write but the reset misses, and any environment state that the task exposes to later steps, fails the probe or is caught by the audit in \cref{sec:validation}.
+A fresh chat alone does not provide a reset reference.
+Harbor retains the container filesystem across the steps of a trial, so without a reset a baseline agent could write notes during one step and read them during the next.
+The reset uses a root-owned marker written at the end of each step: any agent-owned file that is not newer than the marker came from an earlier step.
+The \emph{probe} system checks this filesystem contract without a model: at each step, it writes marker files in every writable root and fails the trial if a marker from an earlier step remains.
+Filesystem state writable by the agent but outside the reset's checked scope, and environment or service state exposed to later steps, requires task-specific audit coverage as described in \cref{sec:validation}.
