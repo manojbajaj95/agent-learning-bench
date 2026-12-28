@@ -1,10 +1,10 @@
 \section{Task Validation}
 \label{sec:validation}
 
-A learning benchmark has two ways to fail that a static one does not: a verifier that later steps can influence, and state that survives from one step to the next.
-We therefore validated the tasks one at a time.
-For each task we ran the oracle, which solves each job from the hidden state and checks that a solution exists and is scored correctly, and the no-model probe for three steps; we then read every step's reward file, verifier log, exception and artifacts rather than the trial's mean.
-\Cref{tab:oracle} gives the outcome after the fixes and \cref{tab:defects} the defects found.
+A learning benchmark introduces two distinct failure modes beyond those of a static benchmark: compromised grading or verifier integrity, and unintended state transfer from one step to the next.
+We therefore validated the tasks individually.
+For each task with an available oracle, the oracle solved jobs from hidden state to check that solutions existed and were scored as intended; every task also received the three-step no-model probe. The reported evaluation process then inspected each step's reward file, verifier log, exceptions, and artifacts rather than only the trial mean.
+\Cref{tab:oracle} reports the released tasks after the fixes, and \cref{tab:defects} lists the defects found by the per-task audit.
 
 \begin{table}[t]
 \centering
@@ -14,7 +14,7 @@ For each task we ran the oracle, which solves each job from the hidden state and
 \input{generated/oracle_table}
 \end{table}
 
-Oracle rewards below 1 are expected. The Tally oracle bets the color with more cards remaining, so its score depends on the trial's shuffle and leaves room above card counting. The Affinity Arena oracle wins every battle with zero regret but does not write the belief chart that part of the reward scores. Codebase Q\&A and Corpus have no oracle: their LLM judge needs a paid model, which this draft could not call, and $\tau^2$ Telecom's oracle needs the simulated customer for the same reason. \task{Web Exploration} has no oracle, since its answers must be found on the live site; its probe ran against the reset Shopping server.
+Oracle rewards below 1 are expected. The Tally oracle bets on the color with more cards remaining, so its score depends on the trial's shuffle and leaves room above card counting. The Affinity Arena oracle wins every battle with zero regret but does not write the belief chart scored by part of the reward. Codebase Q\&A and Corpus have no oracle because their LLM judge requires a paid model, which this draft could not call, and $\tau^2$ Telecom has no oracle because its oracle requires the simulated customer for the same reason. \task{Web Exploration} has no oracle because its answers must be found on the live site; its probe ran against the reset Shopping server.
 
 \begin{table}[t]
 \centering
@@ -58,12 +58,12 @@ Step setup cannot log & A resumed step's setup script runs before the agent recl
 \end{table}
 
 \paragraph{Verifier tampering.}
-The retargeting defect is the most serious: it lets a policy raise its reward without answering the question it was given.
-After the fix, each step's verifier script passes its own job number, stores it in a root-only file, and deletes the answer if the published job index was changed.
-On \task{Database Analytics} an honest oracle answer scores 1.0 and the same answer with the job index edited scores 0.0.
+The retargeting defect is the most serious because it allows a policy to raise its reward without answering the assigned question.
+After the fix, each step's verifier script supplies its own job number, stores it in a root-only file, and deletes the answer if the published job index has been changed.
+On \task{Database Analytics}, an honest oracle answer scores 1.0, whereas the same answer with an edited job index scores 0.0.
 
 \paragraph{Leaks.}
-Six of the twenty-one classes would let a baseline agent carry information across steps.
-Each is invisible in a mean reward and in a single-step test; the probe and the per-step artifact review found them.
-The last five defects passed both the oracle and the probe and appeared only in the first model runs: the probe writes its own files but never one the task expects, and the oracle runs no resumed steps. The probe now also deletes each image file under \texttt{/app} and fails if the reset does not put it back.
-We recommend that new tasks pass the probe and an oracle run, then one short model run per system with its step artifacts read, before any full run.
+Six of the twenty-one defect classes could allow a baseline agent to transfer information across steps.
+Such defects are invisible in a mean reward and a single-step test; they were identified through the reported probe and per-step artifact review.
+The last five defects passed both the oracle and the probe and appeared only during the first model runs: the probe writes its own files but not files expected by the task, while the oracle does not run resumed steps. The probe now also deletes each image file under \texttt{/app} and fails if the reset does not restore it.
+We recommend that new tasks pass the probe and an available oracle run, followed by one short model run per system whose step artifacts are inspected, before any full run.
